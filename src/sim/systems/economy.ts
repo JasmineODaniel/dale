@@ -91,7 +91,7 @@ function monthly(g: GameState): void {
   }
   e.unemployment = (idle / Math.max(1, labour)) * 100;
   // Idle workers draw in investment and cheap money; a shortage of them does the reverse. Slowly.
-  e.appetite = clamp(e.appetite * (1 + clamp((e.unemployment - 6.5) * 0.0009 + (4 - e.baseRate) * 0.0006, -0.02, 0.012)), 0.4, 6);
+  e.appetite = clamp(e.appetite * (1 + clamp((e.unemployment - 6.5) * 0.0009 + Math.max(0, e.unemployment - 8.5) * 0.004 + (4 - e.baseRate) * 0.0006, -0.02, 0.035)), 0.4, 6);
   publicPosts(g);
   const income = realIncome(g);
   e.incomeNow = income.reduce((a, b) => a + b, 0);

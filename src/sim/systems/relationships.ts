@@ -50,7 +50,8 @@ export function fadeRelations(g: GameState): void {
       const fit = chemistry(a, b);
       const strain = (a.health.stress + b.health.stress - 70) * 0.012 + homeOf(g, a).arrears * 0.05;
       const npc = a.player === null && b.player === null;
-      if (npc) warm(r, (fit * 1.5 + 0.5 - strain + (r.warmth < 0 ? 0.3 : 0)) * 0.55 + gauss(g, 0, 1.3));
+      // Living together pulls a relationship towards what the two temperaments can sustain.
+      if (npc) r.warmth = clamp(r.warmth + (fit * 130 - 25 + (r.bond === 'kin' ? 8 : 0) - r.warmth) * 0.022 - strain * 0.5 + gauss(g, 0, 2.4), -100, 100);
       else r.warmth = clamp(r.warmth - Math.max(0.12, strain * 0.6), -100, 100);
       r.last = Math.max(r.last, g.week - 8);
     } else if (apart > 6 && r.warmth > 8) r.warmth -= (r.bond === 'kin' ? 0.22 : r.warmth > 55 ? 0.4 : 0.75) * (r.dating ? 2 : 1);

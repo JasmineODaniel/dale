@@ -80,7 +80,7 @@ export function healthStep(g: GameState, p: Person, weeks: number): void {
       c.weeksLeft -= weeks;
       c.severity = clamp(c.severity - (c.severity / Math.max(2, t.weeks)) * 0.45 * weeks);
       if (c.weeksLeft <= 0) finishTreatment(g, p, c, d, t);
-    } else c.severity += d.growth * weeks * (1.25 - h.body / 400);
+    } else if (c.since < g.week || weeks === 1) c.severity += d.growth * weeks * (1.25 - h.body / 400);
     if (c.severity <= 1.5) recover(g, p, c);
     else if (c.severity >= 100 && p.alive) crisis(g, p, c, d);
     if (!p.alive) return;
@@ -115,7 +115,7 @@ export function mindBase(g: GameState, p: Person, age: number): number {
   const house = homeOf(g, p);
   const comfort = clamp((house.lifestyle - 1) * 12, -8, 9) - Math.min(16, house.arrears * 2.5) + (house.tenure === 'shelter' ? -14 : 0);
   const purpose = age < 18 ? 3 : p.job ? (p.job.performance - 45) * 0.1 + 2 : p.edu.now || p.retired ? 2 : g.businesses.some((b) => b.closed === null && b.manager === p.id) ? 4 : -9;
-  return clamp(52 + love * 0.24 + comfort + purpose + (p.health.fitness - 50) * 0.1 - Math.max(0, p.health.stress - 25) * 0.42 - grief - (districtOf(g, p).safety < 35 ? 3 : 0), 4, 98);
+  return clamp(47 + love * 0.24 + comfort + purpose + (p.health.fitness - 50) * 0.1 - Math.max(0, p.health.stress - 25) * 0.42 - grief - (districtOf(g, p).safety < 35 ? 3 : 0), 4, 98);
 }
 
 function recover(g: GameState, p: Person, c: Condition): void {
@@ -183,10 +183,10 @@ export function decideTreatment(g: GameState, p: Person, h: Household): void {
     if (c.treatment) continue;
     const d = CONDITION[c.def];
     if (d.growth < 0 && c.severity < 45) continue;
-    if (!chance(g, 0.25 + c.severity / 130 + p.traits.discipline / 500)) continue;
+    if (d.growth < 10 && !chance(g, 0.25 + c.severity / 130 + p.traits.discipline / 500)) continue;
     c.diagnosed = true;
     const isPrivate = h.fund > 60000;
-    const options = d.treatments.filter((t) => t.cost === 0 || treatmentCost(g, p, t, isPrivate) < h.fund * 0.7 + 400);
+    const options = d.treatments.filter((t) => t.cost === 0 || treatmentCost(g, p, t, isPrivate) < h.fund * 0.7 + (d.growth > 10 ? 2500 : 400) * g.economy.cpi);
     const best = options.sort((a, b) => b.success - a.success)[0];
     if (best) beginTreatment(g, p, c, best, p, isPrivate);
     if (!p.alive) return;

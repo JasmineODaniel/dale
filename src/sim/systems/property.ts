@@ -77,6 +77,35 @@ export function propertyMonth(g: GameState): void {
     else if (!owner && p.owner !== STATE && chance(g, p.owner === BANK ? 0.2 : 0.004)) p.ask = nice(valueOf(g, p) * (p.owner === BANK ? 0.9 : 1.04));
   }
   buyers(g);
+  developers(g);
+}
+
+/** Commercial builders put up homes when empty ones are scarce, which is what keeps rents in check. */
+function developers(g: GameState): void {
+  let units = 0;
+  let empty = 0;
+  for (const p of g.properties) {
+    if (isHome(p)) {
+      units += p.units;
+      empty += p.units - p.tenants.length;
+    }
+    if (p.works) empty += p.works.units;
+  }
+  const vacancy = empty / Math.max(1, units);
+  if (vacancy > 0.07 || !chance(g, 0.65)) return;
+  const plots = g.properties.filter((p) => p.kind === 'land' && p.owner === TRUST && !p.works);
+  if (plots.length) {
+    const p = pick(g, plots);
+    const t = g.districts[p.district].tier;
+    const to = t === 'wealthy' ? 'villa' : t === 'middle' ? (chance(g, 0.5) ? 'house' : 'apartments') : t === 'rural' ? 'cottage' : 'apartments';
+    p.works = { weeks: 26, to, units: to === 'apartments' ? 6 : 1, level: 2 };
+    return;
+  }
+  const blocks = g.properties.filter((p) => (p.kind === 'apartments' || p.kind === 'terrace') && !p.works && p.units < 12 && (p.owner === TRUST || p.owner === STATE));
+  if (!blocks.length) return;
+  const b = pick(g, blocks);
+  if (b.kind === 'apartments') b.units += 2;
+  else if (b.tenants.length === 0) b.works = { weeks: 30, to: 'apartments', units: 6, level: 2 };
 }
 
 export function worksWeek(g: GameState): void {
@@ -140,7 +169,7 @@ function buyers(g: GameState): void {
     const reach = Math.min(h.fund / (DEPOSIT + 0.04), h.income * 52 * 4);
     if (reach < 40000 * g.economy.propertyIndex) continue;
     const here = h.property !== null ? g.properties[h.property] : null;
-    const sitting = here && here.kind !== 'apartments' && here.owner < 0 && valueOf(g, here) < reach ? here : null;
+    const sitting = here && here.kind !== 'apartments' && here.owner !== STATE && (here.owner < 0 || g.people[here.owner].player === null) && valueOf(g, here) < reach ? here : null;
     const town = districtOf(g, head).settlement;
     const options = g.properties.filter((p) => isHome(p) && p.kind !== 'apartments' && !p.works && (p.ask !== null || p.owner === TRUST) && p.tenants.length === 0 && valueOf(g, p) * 1.04 < reach && commutable(g, g.districts[p.district].settlement, town));
     const p = sitting ?? (options.length ? options.reduce((a, b) => (valueOf(g, b) > valueOf(g, a) ? b : a), pick(g, options)) : null);

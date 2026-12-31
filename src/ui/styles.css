@@ -47,12 +47,13 @@ button:disabled { cursor: not-allowed; }
 .btn:disabled { border-color: var(--line); color: #788b80; }
 .btn.main { background: var(--deep); color: #f3f8f2; }
 .btn.main:hover:not(:disabled) { background: var(--leaf); border-color: var(--leaf); }
-.btn.main:disabled { background: #dbe4db; }
+.btn.main:disabled { background: #dbe4db; color: #5d7267; }
 .btn.risk { border-color: var(--brick); color: var(--brick); }
 .btn.risk:hover:not(:disabled) { background: var(--brick); color: #fff; }
 .btn.risk:disabled { border-color: var(--line); color: #788b80; }
 .btn.big { font: 700 18px/1.2 var(--face); padding: 14px 22px; justify-content: center; }
 .link { border: 0; background: none; padding: 0; color: var(--leaf); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; font-size: inherit; text-align: left; }
+.sec > header .link { white-space: nowrap; font-size: 14px; }
 .link:hover { color: var(--ink); }
 .act { display: inline-grid; justify-items: start; gap: 3px; }
 .act em { font-style: normal; font-size: 12.5px; color: var(--soft); }

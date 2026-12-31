@@ -106,7 +106,7 @@ function Clock() {
     <div className="clock">
       <div>
         <b>{monthName(g.week)} {yearOf(g)}</b>
-        <span>{s.speed === 0 && !s.waiting() ? 'Paused. Press play when you are ready' : `Week ${weekOfYear(g.week) + 1}. The economy is ${mood(g.economy).toLowerCase()}`}</span>
+        <span>{s.speed === 0 && !s.waiting() ? 'Paused. Press play' : `Week ${weekOfYear(g.week) + 1}. The economy is ${mood(g.economy).toLowerCase()}`}</span>
       </div>
       <div className="speeds" role="group" aria-label="Speed">
         {SPEEDS.map((n, i) => (

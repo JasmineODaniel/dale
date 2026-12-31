@@ -47,11 +47,11 @@ class Store {
   /** What came of the last choice, shown until dismissed. */
   outcome: { title: string; text: string } | null = null;
   toasts: Toast[] = [];
-  saveNote = '';
   private version = 0;
   private listeners = new Set<() => void>();
   private clock = 0;
   private savedWeek = 0;
+  private saving = false;
   private toastKey = 0;
 
   subscribe = (f: () => void): (() => void) => {
@@ -126,11 +126,13 @@ class Store {
     if (!g) return;
     await putSave(summarise(g, slot), serialise(g));
     this.savedWeek = g.week;
-    this.saveNote = slot === 'auto' ? 'Saved automatically' : 'Saved';
+    if (slot !== 'auto') this.push('Saved.', 'good');
     this.changed();
   }
   private autosave(): void {
-    if (this.game && this.screen === 'play') void this.save('auto').catch((e: Error) => this.toast(`Autosave failed. ${e.message}`, 'bad'));
+    if (!this.game || this.screen !== 'play' || this.saving) return;
+    this.saving = true;
+    void this.save('auto').catch((e: Error) => this.toast(`Autosave failed. ${e.message}`, 'bad')).finally(() => { this.saving = false; });
   }
   quit(): void {
     this.stopClock();

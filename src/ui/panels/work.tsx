@@ -7,7 +7,7 @@ import { SECTORS } from '../../sim/data/sectors';
 import { fitFor, FULL_TIME, marketWage, PART_TIME, rolesIn } from '../../sim/systems/staffing';
 import { incomeTax } from '../../sim/systems/finance';
 import { freelanceRate } from '../../sim/player/plan';
-import { need } from '../../sim/player/actions/working';
+import { LAST_HIRE, need } from '../../sim/player/actions/working';
 import { openEvents } from '../../sim/events/engine';
 import { Act, cap1, cash, Meter, Pick, plural, Rows, Section, Sure } from '../kit';
 
@@ -25,7 +25,7 @@ export function WorkPanel() {
           {!me.edu.now && !me.retired && age >= 18 && me.jobless > 0 && <Rows rows={[['Without work for', plural(Math.round(me.jobless), 'week')]]} />}
         </Section>
       )}
-      {age >= 16 && <Vacancies />}
+      {age >= 16 && age <= LAST_HIRE && <Vacancies />}
     </>
   );
 

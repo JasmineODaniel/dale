@@ -8,6 +8,9 @@ import { FULL_TIME, fitFor, idealTeam, marketWage, PART_TIME, rolesIn } from '..
 import { trigger } from '../../events/engine';
 import { done, no, NO_TIME, useHours, type Act, type Result } from './kit';
 
+/** Oldest age at which anybody will take on a new employee. */
+export const LAST_HIRE = 72;
+
 export function applyJob(a: Act, vacancy: Id, part: boolean): Result {
   const { g, me } = a;
   const v = g.vacancies.find((x) => x.id === vacancy);
@@ -15,6 +18,7 @@ export function applyJob(a: Act, vacancy: Id, part: boolean): Result {
   const r = ROLE[v.role];
   const age = ageOf(g, me);
   if (age < 16) return no('You have to be 16 to be employed. Odd jobs are open to you from 13.');
+  if (age > LAST_HIRE) return no('Employers here do not take people on after seventy-two. You can still freelance, or run something.');
   if (me.edu.now && !part) return no('You are studying. You can apply for part-time hours.');
   if (part && r.rung > 0) return no('This post is full time only.');
   if (!commutable(g, settlementOf(g, me).id, g.businesses[v.business].settlement)) return no('Too far to travel every day. You would have to move first.');

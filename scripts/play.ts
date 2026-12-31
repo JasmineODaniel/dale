@@ -1,4 +1,4 @@
-/** Play many lives with simple rules, to check that players can get on and that nothing breaks. Usage: npm run play -- [lives] [style] */
+/** Play many lives with simple rules, to check that players can get on and that nothing breaks. Usage: npm run play -- [lives] [steady|random|lazy] [first] */
 import { createWorld, tick } from '../src/sim/engine';
 import { dispatch } from '../src/sim/player/commands';
 import { findFamily, readDice, rollDice, takeOver } from '../src/sim/player/dice';
@@ -12,8 +12,9 @@ import { fitFor } from '../src/sim/systems/staffing';
 
 const lives = Number(process.argv[2] ?? 6);
 const style = process.argv[3] ?? 'steady';
+const from = Number(process.argv[4] ?? 0);
 const seen: Record<string, number> = {};
-for (let n = 0; n < lives; n++) {
+for (let n = from; n < from + lives; n++) {
   const g = createWorld(`life-${n}`);
   const roll = rollDice(g);
   const me = findFamily(g, roll);

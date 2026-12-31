@@ -42,7 +42,7 @@ export function PropertyPanel() {
           <Pick label="Order by" value={sort} options={[{ id: 'price', name: 'Price' }, { id: 'yield', name: 'Rent for the money' }]} onChange={setSort} />
         </div>
         {reach > 0 && <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show what is out of reach too</label>}
-        {market.slice(0, 16).map(({ p, price }) => <Line key={p.id} title={addressOf(g, p)} note={`Standard ${p.level}, repair ${Math.round(p.condition)}.${p.tenants.length ? ' Lived in.' : ''}${p.kind === 'land' ? '' : ` Rents bring about ${pct(yieldOf(p, price), 1)} a year.`}`} right={cash(price)} onClick={() => store.show({ type: 'property', id: p.id })} />)}
+        {market.slice(0, 16).map(({ p, price }) => <Line key={p.id} title={addressOf(g, p)} note={p.kind === 'land' ? 'Room to build.' : `Standard ${p.level}, repair ${Math.round(p.condition)}.${p.tenants.length ? ' Lived in.' : ''} Rents bring about ${pct(yieldOf(p, price), 1)} a year.`} right={cash(price)} onClick={() => store.show({ type: 'property', id: p.id })} />)}
         {!market.length && <p className="note">Nothing in reach fits that. Tick the box above to see the rest.</p>}
         {market.length > 16 && <p className="note">Showing 16 of {market.length}.</p>}
         <p className="note">You can also press any building in the street and make its owner an offer, whether it is for sale or not.</p>

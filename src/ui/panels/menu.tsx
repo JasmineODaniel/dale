@@ -44,7 +44,7 @@ export function MenuPanel() {
           <Act kind="main" blocked={busy || null} onClick={() => act('Saving', () => store.save(`save-${Date.now()}`))}>Save now</Act>
           <Act onClick={() => act('Preparing the file', download)}>Download a copy</Act>
           <Act onClick={() => file.current?.click()}>Open a file</Act>
-          <input ref={file} type="file" accept=".dale,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) act('Opening', () => openFile(f)); e.target.value = ''; }} />
+          <input ref={file} type="file" accept=".dale,.json" hidden aria-label="Saved game file" onChange={(e) => { const f = e.target.files?.[0]; if (f) act('Opening', () => openFile(f)); e.target.value = ''; }} />
         </div>
       </Section>
       <Section title="Saved games">

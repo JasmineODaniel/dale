@@ -4,7 +4,7 @@ import { classOf, commutable, settlementOf } from '../../sim/core/query';
 import { TIERS } from '../../sim/data/geography';
 import { SECTORS } from '../../sim/data/sectors';
 import { CLASS_NAMES } from '../../sim/data/backgrounds';
-import { CLASSES } from '../../sim/core/types';
+import { CLASSES, STATE } from '../../sim/core/types';
 import { Act, cap1, cash, Line, Meter, plural, Rows, Section } from '../kit';
 
 const COAST = 'M0 0H22C21 8 13 12 14 19C15 26 9 28 9 34C9 41 16 44 15 51C14 57 11 61 14 67C17 73 22 76 20 84C19 91 25 95 26 100H0Z';
@@ -50,7 +50,7 @@ export function MapPanel() {
           const d = g.districts[i];
           return (
             <div key={i} className={store.district === i ? 'open' : ''}>
-              <Line title={d.name} note={`${TIERS[d.tier].label}. ${plural(d.properties.filter((p) => g.properties[p].ask !== null).length, 'building')} for sale.`} right={store.district === i ? 'Showing' : 'Go'} onClick={() => store.visit(i)} />
+              <Line title={d.name} note={`${TIERS[d.tier].label}. ${plural(d.properties.filter((p) => g.properties[p].kind !== 'civic' && g.properties[p].owner !== STATE && (g.properties[p].ask !== null || g.properties[p].owner < 0)).length, 'building')} for sale.`} right={store.district === i ? 'Showing' : 'Go'} onClick={() => store.visit(i)} />
               {store.district === i && <div className="dealing"><Meter label="Safety" value={d.safety} /><Meter label="Services" value={d.development} /><Rows rows={[['Prices against the average', `${Math.round(d.priceIndex * 100)}%`], ['Typical house', cash(205000 * d.priceIndex * g.economy.propertyIndex)]]} /></div>}
             </div>
           );

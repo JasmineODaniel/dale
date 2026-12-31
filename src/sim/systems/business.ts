@@ -12,6 +12,9 @@ import { layOff } from './employment';
 import { capacityOf, marketWage, rolesIn } from './staffing';
 import { fairRent } from './valuation';
 
+export const PROFIT_TAX = 0.21;
+export const DIVIDEND_TAX = 0.18;
+
 export const unitPrice = (g: GameState, b: Business): number => SECTORS[b.sector].unitPrice * g.economy.cpi * marketFor(g, b.sector, b.settlement).price * b.price;
 export const unitCost = (g: GameState, b: Business): number => SECTORS[b.sector].unitPrice * SECTORS[b.sector].inputs * g.economy.cpi * (1.02 - Math.min(0.12, b.equipment * 0.01));
 
@@ -126,7 +129,7 @@ function closeBooks(g: GameState, b: Business, cap: number, sold: number, asked:
     }
   }
   const gross = l.revenue - l.wages - l.inputs - l.rent - l.other - l.interest;
-  l.tax = Math.max(0, gross) * 0.17;
+  l.tax = Math.max(0, gross) * PROFIT_TAX;
   l.profit = gross - l.tax;
   g.economy.treasury += l.tax;
   b.cash += l.profit + l.interest;
@@ -168,13 +171,17 @@ function runItself(g: GameState, b: Business, cap: number, sold: number, asked: 
   const boss = b.manager !== null ? g.people[b.manager] : null;
   const nerve = boss ? boss.traits.nerve : 55;
   const wagesWeek = Math.max(300, b.last.wages);
-  if (asked > cap * 1.04 && avg > 0 && b.cash > wagesWeek * 3 && b.target < SECTORS[b.sector].size[1] * 2.2) {
-    if (chance(g, 0.25 + nerve / 220)) b.target++;
+  if (asked > cap * 1.04 && avg > 0 && b.cash > wagesWeek * 3) {
+    // Growing only makes sense once the posts already on offer are filled.
+    if (b.staff.length >= b.target && b.target < SECTORS[b.sector].size[1] * 2.2 && chance(g, 0.2 + nerve / 300)) b.target++;
     else b.price = Math.min(1.3, b.price + 0.015);
   } else if (use < 0.78) {
     if (avg < 0 && b.target > 1 && chance(g, 0.5)) b.target--;
     b.price = Math.max(0.82, b.price - 0.012);
   }
+  // Pay follows how hard posts are to fill and how much there is to share.
+  if (b.staff.length < b.target || avg > wagesWeek * 0.25) b.pay = Math.min(1.5, b.pay + 0.005);
+  else if (b.pay > 0.95 && avg < wagesWeek * 0.1) b.pay -= 0.005;
   if (avg < 0 && use > 0.9) b.price = Math.min(1.3, b.price + 0.02);
   if (b.cash > wagesWeek * 10 && b.equipment < 10 && chance(g, 0.12)) {
     b.cash -= upgradeCost(g, b);
@@ -193,10 +200,10 @@ export function payOut(g: GameState, b: Business, amount: number): void {
   b.cash -= amount;
   if (b.listed) {
     const perShare = amount / b.shares;
-    for (const p of g.people) if (p.alive && p.holdings[b.id]) earn(g, p, perShare * p.holdings[b.id] * 0.85, 'Dividends');
+    for (const p of g.people) if (p.alive && p.holdings[b.id]) earn(g, p, perShare * p.holdings[b.id] * (1 - DIVIDEND_TAX), 'Dividends');
     return;
   }
-  for (const o of b.owners) if (o.owner >= 0 && g.people[o.owner].alive) earn(g, g.people[o.owner], amount * o.share * 0.85, 'Business income');
+  for (const o of b.owners) if (o.owner >= 0 && g.people[o.owner].alive) earn(g, g.people[o.owner], amount * o.share * (1 - DIVIDEND_TAX), 'Business income');
 }
 
 export const upgradeCost = (g: GameState, b: Business): number => nice((1400 + b.equipment * 1300) * g.economy.cpi * (SECTORS[b.sector].setup / 20000 + 0.5));

@@ -1,4 +1,4 @@
-import type { Business, GameState, Person, Vacancy } from '../core/types';
+import type { Business, GameState, Id, Person, Vacancy } from '../core/types';
 import { chance, gauss, pickWeighted, rnd } from '../core/rng';
 import { clamp, nice, removeFrom } from '../core/util';
 import { ageOf, commutable, isFree, relationOf, RETIRE_AGE, settlementOf } from '../core/query';
@@ -115,7 +115,28 @@ export function labourMarket(g: GameState): void {
     const b = g.businesses[v.business];
     return b.closed === null && b.staff.length < b.target && g.week - v.posted < 40;
   });
-  for (const v of [...g.vacancies]) if (g.week - v.posted >= 3 && chance(g, 0.4)) fill(g, v);
+  const due = g.vacancies.filter((v) => g.week - v.posted >= 3 && chance(g, 0.4));
+  if (!due.length) return;
+  const seekers = jobSeekers(g);
+  for (const v of due) fill(g, v, seekers);
+}
+
+interface Seeker {
+  p: Person;
+  town: Id;
+}
+/** Everyone who might apply for something this week, worked out once and shared by all vacancies. */
+function jobSeekers(g: GameState): Seeker[] {
+  const bosses = new Set<Id | null>();
+  for (const b of g.businesses) if (b.closed === null) bosses.add(b.manager);
+  const out: Seeker[] = [];
+  for (const p of g.people) {
+    if (!p.alive || p.player !== null || p.retired || p.edu.now || bosses.has(p.id) || !employable(g, p)) continue;
+    // Few people in steady work are looking at any one time.
+    if (p.job && rnd(g) > 0.1 + p.traits.ambition / 400) continue;
+    out.push({ p, town: settlementOf(g, p).id });
+  }
+  return out;
 }
 const score = (p: Person): number => (p.job ? p.job.performance + p.job.standing * 0.7 + (p.job.since < 0 ? 5 : 0) : 0);
 
@@ -136,21 +157,17 @@ export function appeal(g: GameState, p: Person, v: Vacancy): number {
   return fitFor(g, p, r) + contact + inside - Math.min(0.15, p.jobless / 700);
 }
 
-function fill(g: GameState, v: Vacancy): void {
+function fill(g: GameState, v: Vacancy, seekers: Seeker[]): void {
   const b = g.businesses[v.business];
   const r = ROLE[v.role];
   let best: Person | null = null;
   let top = r.rung === 0 && r.edu < 3 ? 0.5 : 0.62;
-  for (const p of g.people) {
-    if (!p.alive || p.player !== null || p.retired || !employable(g, p)) continue;
-    if (p.edu.now) continue;
-    const boss = g.businesses.some((x) => x.closed === null && x.manager === p.id);
-    if (boss) continue;
-    if (p.job) {
-      // People in work move for a real improvement, more often when ambitious or unhappy.
-      if (v.wage < p.job.wage * 1.12 || rnd(g) > 0.1 + p.traits.ambition / 400) continue;
-    }
-    if (!commutable(g, settlementOf(g, p).id, b.settlement)) continue;
+  const near = g.settlements.map((t) => commutable(g, t.id, b.settlement));
+  for (const { p, town } of seekers) {
+    if (!near[town] || !p.alive) continue;
+    // People in work move only for a real improvement.
+    if (p.job && v.wage < p.job.wage * 1.12) continue;
+    if (fitFor(g, p, r) + 0.4 < top) continue;
     const s = appeal(g, p, v) + gauss(g, 0, 0.06);
     if (s > top) [best, top] = [p, s];
   }
@@ -159,7 +176,7 @@ function fill(g: GameState, v: Vacancy): void {
     // Nobody suitable: offer more, or in the end train somebody up.
     v.wage = nice(v.wage * 1.03);
     if (g.week - v.posted > 24) {
-      const any = pickWeighted(g, g.people, (p) => (p.alive && p.player === null && !p.job && !p.retired && !p.edu.now && employable(g, p) && commutable(g, settlementOf(g, p).id, b.settlement) ? fitFor(g, p, r) ** 2 : 0));
+      const any = pickWeighted(g, seekers, (x) => (!x.p.job && near[x.town] ? fitFor(g, x.p, r) ** 2 : 0))?.p;
       if (any && fitFor(g, any, r) > 0.35) hire(g, any, b, r, nice(v.wage * 0.9));
     }
   }

@@ -137,14 +137,16 @@ function atHome(g: GameState, id: Id): void {
   }
 }
 
+/** Families settle at a standard of living that their income and savings can carry. */
 function adjustLifestyle(g: GameState, h: Household, b: Bills): void {
   if (familyOf(g, h).some((p) => p.player !== null && runsHome(g, p))) return;
   const w = g.economy.wageIndex;
-  const spare = h.income - b.total;
-  if (h.fund < 600 * w && spare < 30) h.lifestyle -= 0.05;
-  else if (spare > h.income * 0.22 && h.fund > 3000 * w) h.lifestyle += 0.02;
-  else if (spare < 0) h.lifestyle -= 0.02;
-  h.lifestyle = clamp(h.lifestyle, 0.62, 2.4);
+  const thin = h.fund < 600 * w;
+  const carry = h.income * (thin ? 0.86 : 0.95) + Math.max(0, h.fund - 3000 * w) * 0.0016;
+  const debts = h.tenure === 'own' ? h.income * 0.14 : 0;
+  const left = Math.max(20, carry - debts - b.utilities - b.housing - b.upkeep);
+  const aim = clamp((left / (needs(g, h) * 108 * g.economy.cpi)) ** (1 / 1.3), 0.62, 11);
+  h.lifestyle += (aim - h.lifestyle) * 0.25;
 }
 
 function fallBehind(g: GameState, h: Household): void {

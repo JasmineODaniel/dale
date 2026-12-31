@@ -86,5 +86,5 @@ export function capacityOf(g: GameState, b: Business, ownerHours = 0): number {
     labour += (ownerHours / 40) * clamp(0.5 + (m.skills[s.skill] + m.skills.business) / 130, 0.5, 1.4) * (0.6 + m.health.body / 250);
     lead = Math.max(lead, m.skills.leadership / 120);
   }
-  return labour * s.output * (1 + (b.equipment - 1) * 0.08) * (0.95 + lead * 0.25);
+  return labour * s.output * (1 + (b.equipment - 1) * 0.035) * (0.88 + lead * 0.22);
 }

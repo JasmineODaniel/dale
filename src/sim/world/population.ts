@@ -2,7 +2,6 @@ import { CLASSES, STATE, TRUST, type ClassId, type GameState, type Household, ty
 import { chance, gauss, pick, pickWeighted, rint, rnd, shuffle } from '../core/rng';
 import { BACKGROUNDS, HOME_TIERS, type Background } from '../data/backgrounds';
 import { GEOGRAPHY } from '../data/geography';
-import { LAST } from '../data/names';
 import { ageOf } from '../core/query';
 import { isHome } from '../systems/valuation';
 import { ensureRelation, makeHousehold, makePerson, marry } from './people';

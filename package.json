@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "sim": "vite-node scripts/simulate.ts"
+    "sim": "vite-node scripts/simulate.ts",
+    "play": "vite-node scripts/play.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.3",

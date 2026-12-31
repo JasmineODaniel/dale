@@ -13,6 +13,8 @@ import { propertyMonth, worksWeek } from './systems/property';
 import { crimeWeek, investigate } from './systems/crime';
 import { WEEKS_PER_YEAR } from './core/time';
 import { compact } from './systems/housekeeping';
+import { liveWeek, timeUse } from './player/plan';
+import { eventWeek } from './events/engine';
 import { independentLives } from './systems/npc';
 
 /**
@@ -21,6 +23,7 @@ import { independentLives } from './systems/npc';
  */
 export function tick(g: GameState): void {
   g.week++;
+  for (const pl of g.players) pl.flows = [];
   economyTick(g);
   tradeWeek(g);
   workWeek(g);
@@ -29,6 +32,7 @@ export function tick(g: GameState): void {
   serviceLoans(g);
   payInterest(g);
   labourMarket(g);
+  for (const pl of g.players) liveWeek(g, pl);
   independentLives(g);
   fadeRelations(g);
   births(g);
@@ -42,6 +46,11 @@ export function tick(g: GameState): void {
     newVentures(g);
   }
   if (g.week % WEEKS_PER_YEAR === 0) compact(g);
+  for (const pl of g.players) {
+    if (pl.over) continue;
+    eventWeek(g, pl);
+    pl.hoursLeft = Math.max(0, timeUse(g, pl).free);
+  }
 }
 
 export function createWorld(seed: string, config: Partial<WorldConfig> = {}): GameState {

@@ -7,7 +7,7 @@ import { INSTITUTION_STAFF, TIERS } from '../data/geography';
 import { PRIVATE_SECTORS, SECTORS } from '../data/sectors';
 import type { RoleDef } from '../data/roles';
 import { CLASS_WAGE } from '../data/backgrounds';
-import { idealTeam, marketWage } from '../systems/staffing';
+import { FULL_TIME, idealTeam, marketWage } from '../systems/staffing';
 import { fairRent } from '../systems/valuation';
 import { educate } from './people';
 import type { LandResult } from './land';
@@ -165,7 +165,7 @@ function hireAtStart(g: GameState, p: Person, b: Business, r: RoleDef): void {
   p.experience[r.track] = clamp(rnd(g) * (age - 18), r.years, 40);
   const inRole = Math.min(age - 18, p.experience[r.track] - r.years);
   p.job = {
-    business: b.id, role: r.id, wage: nice(marketWage(g, r) * b.pay * (0.95 + Math.min(0.25, inRole * 0.02))), since: g.week - Math.floor(rnd(g) * Math.min(12, inRole + 0.5) * 52),
+    business: b.id, role: r.id, wage: nice(marketWage(g, r) * b.pay * (0.95 + Math.min(0.25, inRole * 0.02))), hours: FULL_TIME, since: g.week - Math.floor(rnd(g) * Math.min(12, inRole + 0.5) * 52),
     performance: clamp(gauss(g, 56, 10)), standing: clamp(gauss(g, 52, 12)), lastRaise: g.week - rint(g, 0, 60),
   };
   b.staff.push(p.id);

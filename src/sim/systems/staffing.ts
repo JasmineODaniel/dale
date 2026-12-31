@@ -4,6 +4,9 @@ import { SECTORS } from '../data/sectors';
 import { clamp } from '../core/util';
 import { ageOf } from '../core/query';
 
+export const FULL_TIME = 40;
+export const PART_TIME = 14;
+
 /** Every role that exists in this firm or public institution. */
 export function rolesIn(g: GameState, b: Business): RoleDef[] {
   if (b.sector !== 'public') return ROLES.filter((r) => r.sectors.includes(b.sector));
@@ -67,7 +70,7 @@ export function productivity(g: GameState, p: Person): number {
   const r = ROLE[p.job.role];
   const skill = clamp(0.55 + (p.skills[r.skill] - r.need) / 60, 0.45, 1.35);
   const state = 0.55 + p.health.body / 400 + p.health.mind / 400;
-  return skill * state * (0.7 + p.job.performance / 170) * (ageOf(g, p) > 70 ? 0.8 : 1);
+  return (p.job.hours / FULL_TIME) * skill * state * (0.7 + p.job.performance / 170) * (ageOf(g, p) > 70 ? 0.8 : 1);
 }
 
 /** Units the firm can produce this week. An owner who works in the business counts as labour. */

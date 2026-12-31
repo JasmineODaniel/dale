@@ -173,6 +173,8 @@ export interface Job {
   business: Id;
   role: string;
   wage: number;
+  /** Paid hours a week. Students work part time. */
+  hours: number;
   since: Week;
   /** 0-100, a moving average of how well the work is going. */
   performance: number;

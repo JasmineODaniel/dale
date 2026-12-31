@@ -6,7 +6,7 @@ import { tell } from '../core/log';
 import { ROLE, type RoleDef } from '../data/roles';
 import { ensureRelation } from '../world/people';
 import { earn, incomeTax } from './finance';
-import { fitFor, marketWage, missingRole } from './staffing';
+import { FULL_TIME, fitFor, marketWage, missingRole } from './staffing';
 
 export const netWage = (g: GameState, p: Person): number => (p.job ? p.job.wage - incomeTax(g, p.job.wage) : 0);
 
@@ -16,9 +16,9 @@ export function employable(g: GameState, p: Person): boolean {
   return isFree(p) && a >= 16 && a < 75;
 }
 
-export function hire(g: GameState, p: Person, b: Business, role: RoleDef, wage: number): void {
+export function hire(g: GameState, p: Person, b: Business, role: RoleDef, wage: number, hours = FULL_TIME): void {
   if (p.job) leaveJob(g, p);
-  p.job = { business: b.id, role: role.id, wage, since: g.week, performance: 50, standing: clamp(46 + p.apt.charm * 0.12), lastRaise: g.week };
+  p.job = { business: b.id, role: role.id, wage, hours, since: g.week, performance: 50, standing: clamp(46 + p.apt.charm * 0.12), lastRaise: g.week };
   p.jobless = 0;
   p.retired = false;
   b.staff.push(p.id);
@@ -76,10 +76,10 @@ export function workWeek(g: GameState): void {
     j.standing = clamp(j.standing + (28 + p.apt.charm * 0.22 + p.traits.kindness * 0.12 + j.performance * 0.22 - j.standing) * 0.02);
     p.skills[r.skill] = clamp(p.skills[r.skill] + 0.055 * (0.5 + effort / 100) * (1 - p.skills[r.skill] / 108));
     if (r.rung > 0) p.skills.leadership = clamp(p.skills.leadership + 0.03 * (1 - p.skills.leadership / 105));
-    p.experience[r.track] = (p.experience[r.track] ?? 0) + 1 / 52;
+    p.experience[r.track] = (p.experience[r.track] ?? 0) + j.hours / FULL_TIME / 52;
     p.health.stress = clamp(p.health.stress + (r.stress - 3.6) * 0.12 + (effort - 60) * 0.012);
     if (g.week - j.lastRaise >= 52) {
-      const fair = marketWage(g, r) * b.pay * (0.94 + j.performance / 900 + Math.min(0.2, ((g.week - j.since) / 52) * 0.015));
+      const fair = marketWage(g, r) * b.pay * (j.hours / FULL_TIME) * (0.94 + j.performance / 900 + Math.min(0.2, ((g.week - j.since) / 52) * 0.015));
       if (fair > j.wage) j.wage = nice(fair);
       j.lastRaise = g.week;
     }

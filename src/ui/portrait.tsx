@@ -13,7 +13,7 @@ export function Portrait({ look, age, sex, size = 72, sad = false }: { look: Loo
   const hair = age > 66 ? GREY_HAIR : age > 50 ? shade(HAIR[look.hair], 1.35) : HAIR[look.hair];
   const line = shade(skin, 0.62);
   const kid = age < 13;
-  const w = (kid ? 20.5 : 19) + (look.build - 50) * 0.05;
+  const w = (kid ? 20.5 : 19) + (look.build - 1) * 14;
   const h = kid ? 22 : 24.5;
   const cy = kid ? 47 : 44;
   const s = look.style;

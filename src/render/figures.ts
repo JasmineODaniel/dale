@@ -27,10 +27,10 @@ export function placeAt(w: Walker, hour: number): { x: number; y: number; dx: nu
 
 export function person(b: Brush, x: number, y: number, dx: number, dy: number, look: Look, o: { child?: boolean; elder?: boolean; me?: boolean; seed: number }): void {
   const [sx, sy] = project(x, y);
-  const k = (o.child ? 0.72 : 1) * (0.94 + look.height * 0.0006);
+  const k = (o.child ? 0.72 : 1) * look.height;
   const step = Math.sin(b.t * 9 + o.seed) * 2.2 * k;
   const bob = Math.abs(Math.cos(b.t * 9 + o.seed)) * 0.8;
-  const wide = 2.6 + Math.min(1, look.build / 100) * 1.2;
+  const wide = 3.1 * look.build;
   b.ellipse(sx, sy, 4.4 * k, 2 * k, `rgba(20,34,30,${0.26 * (1 - b.dark * 0.6)})`);
   if (o.me) {
     const c = b.ctx;

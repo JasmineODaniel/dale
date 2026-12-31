@@ -71,7 +71,7 @@ export function workWeek(g: GameState): void {
     const j = p.job;
     const effort = p.player !== null ? g.players[p.player].plan.effort : 34 + p.traits.discipline * 0.5;
     const ill = p.health.conditions.reduce((s, c) => s + c.severity, 0);
-    const aim = 22 + effort * 0.42 + clamp((p.skills[r.skill] - r.need) * 0.6, -20, 24) + (p.health.mind - 60) * 0.18 + (p.health.body - 70) * 0.1 - Math.max(0, p.health.stress - 60) * 0.25 - ill * 0.12;
+    const aim = 17 + effort * 0.42 + clamp((p.skills[r.skill] - r.need) * 0.6, -20, 24) + (p.health.mind - 60) * 0.18 + (p.health.body - 70) * 0.1 - Math.max(0, p.health.stress - 60) * 0.25 - ill * 0.12;
     j.performance = clamp(j.performance + (aim - j.performance) * 0.06 + gauss(g, 0, 0.7));
     j.standing = clamp(j.standing + (28 + p.apt.charm * 0.22 + p.traits.kindness * 0.12 + j.performance * 0.22 - j.standing) * 0.02);
     p.skills[r.skill] = clamp(p.skills[r.skill] + 0.055 * (0.5 + effort / 100) * (1 - p.skills[r.skill] / 108));

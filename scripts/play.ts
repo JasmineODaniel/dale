@@ -58,9 +58,11 @@ for (let n = from; n < from + lives; n++) {
         for (const x of v) if (dispatch(g, 0, { type: 'job.apply', vacancy: x.id, part: false }).ok) break;
       }
     }
+    if (me.job && me.job.hours < 40 && !me.edu.now) dispatch(g, 0, { type: 'job.hours', full: true });
     if (me.job && g.week % 27 === 0) {
       const was = me.job.role;
-      dispatch(g, 0, { type: 'job.promotion' });
+      const said = dispatch(g, 0, { type: 'job.promotion' });
+      if (process.env.WHY) console.log(age, was, Math.round(me.job.performance), Math.round(me.job.standing), said.text);
       if (me.job && me.job.role !== was) by(age, me.job.role);
       dispatch(g, 0, { type: 'job.raise' });
     }

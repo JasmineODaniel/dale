@@ -60,7 +60,7 @@ function PersonDetail({ id }: { id: Id }) {
               return ['divorce', 'split'].includes(i.id) ? <Sure key={i.id} ask="Are you sure?" onClick={go} blocked={i.blocked}>{i.label}</Sure> : <Act key={i.id} onClick={go} blocked={i.blocked} cost={cost}>{i.label}</Act>;
             })}
           </div>
-          {r && !p.missing && ageOf(g, me) >= 13 && <Amount label={`Give ${p.first} money`} start={0} max={Math.max(0, me.cash)}>{(v) => <Act onClick={() => v > 0 && store.send({ type: 'give', person: id, amount: v })} blocked={v > funds(g, me) ? 'You do not have that much' : null}>Give</Act>}</Amount>}
+          {r && !p.missing && ageOf(g, me) >= 13 && <Amount label={`Give ${p.first} money`} start={0} max={Math.max(0, me.cash)}>{(v) => <Act onClick={() => store.send({ type: 'give', person: id, amount: v })} blocked={v <= 0 ? 'Enter an amount' : v > funds(g, me) ? 'You do not have that much' : null}>Give</Act>}</Amount>}
         </Section>
       )}
       {known ? (

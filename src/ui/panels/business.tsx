@@ -82,7 +82,7 @@ function Manage({ b, others }: { b: Business; others: Business[] }) {
       {s.stocked && (
         <Section title="Stock" note={`${Math.round(b.stock).toLocaleString('en-GB')} ${s.unit} on the shelves.`}>
           <label className="check"><input type="checkbox" checked={b.autoStock} onChange={(e) => set('autoStock', e.target.checked ? 1 : 0)} /> Reorder for me each week</label>
-          {!b.autoStock && <Amount label={`Order more, at ${cash(unitCost(g, b))} each`} start={Math.round(cap)} max={Math.max(0, b.cash / unitCost(g, b))}>{(v) => <Act onClick={() => store.send({ type: 'firm.stock', firm: b.id, units: v })}>Order for {cash(v * unitCost(g, b))}</Act>}</Amount>}
+          {!b.autoStock && <Amount label={`Order more, at ${cash(unitCost(g, b))} each`} start={Math.round(cap)} max={Math.max(0, b.cash / unitCost(g, b))}>{(v) => <Act onClick={() => store.send({ type: 'firm.stock', firm: b.id, units: v })} blocked={v <= 0 ? 'Enter an amount' : null}>Order for {cash(v * unitCost(g, b))}</Act>}</Amount>}
         </Section>
       )}
       <Section title="Team" note={seeking ? `Looking for ${plural(b.target - b.staff.length, 'more person', 'more people')}. Applicants come from the same job market you do.` : undefined}>
@@ -98,8 +98,8 @@ function Manage({ b, others }: { b: Business; others: Business[] }) {
       </Section>
       {b.contracts.length > 0 && <Section title="Contracts" note="Miss deliveries and the client walks away."><Rows rows={b.contracts.map((c) => [`${c.client}: ${Math.round(c.units)} ${s.unit} a week at ${cash(c.price)}`, c.missed ? `Missed ${c.missed}` : `${c.weeksLeft} weeks left`, c.missed ? 'bad' : 'good'])} /></Section>}
       <Section title="Money in and out" note="The business has its own account. Taking money out pays every owner their share, less tax.">
-        <Amount label={`Put in, from your ${cash(funds(g, me))}`} start={0} max={funds(g, me)}>{(v) => <Act onClick={() => v > 0 && store.send({ type: 'firm.capital', firm: b.id, amount: v })}>Put in</Act>}</Amount>
-        <Amount label="Pay out to owners" start={0} max={b.cash}>{(v) => <Act onClick={() => v > 0 && store.send({ type: 'firm.capital', firm: b.id, amount: -v })} blocked={v > b.cash ? 'More than it has' : null}>Pay out</Act>}</Amount>
+        <Amount label={`Put in, from your ${cash(funds(g, me))}`} start={0} max={funds(g, me)}>{(v) => <Act blocked={v <= 0 ? 'Enter an amount' : v > funds(g, me) ? 'You do not have that much' : null} onClick={() => store.send({ type: 'firm.capital', firm: b.id, amount: v })}>Put in</Act>}</Amount>
+        <Amount label="Pay out to owners" start={0} max={b.cash}>{(v) => <Act onClick={() => store.send({ type: 'firm.capital', firm: b.id, amount: -v })} blocked={v <= 0 ? 'Enter an amount' : v > b.cash ? 'More than it has' : null}>Pay out</Act>}</Amount>
         {limit > 0 ? <Amount label={`Borrow, up to ${cash(limit)}`} start={Math.min(limit, 5000 * g.economy.cpi)} max={limit}>{(v) => <Act onClick={() => store.send({ type: 'firm.loan', firm: b.id, amount: v })} blocked={v > limit ? 'More than the bank will lend' : null}>Borrow</Act>}</Amount> : <p className="note">The bank will not lend to you at the moment. Age, credit and proven income all count.</p>}
         {loans.map((x) => <div key={x.id} className="loan"><Rows rows={[[`Loan at ${pct(x.rate, 1)}`, cash(x.balance)], ['A week', cash(x.weekly)]]} /><Act onClick={() => store.send({ type: 'bank.repay', loan: x.id, amount: Math.min(x.balance, Math.max(0, b.cash)) })} blocked={b.cash <= 0 ? 'The account is empty' : null}>Pay back {cash(Math.min(x.balance, Math.max(0, b.cash)))}</Act></div>)}
       </Section>

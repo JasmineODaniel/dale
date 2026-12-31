@@ -33,7 +33,7 @@ function Account() {
         <div className="bignum"><span>Cash</span><b className={me.cash < 0 ? 'bad' : ''}>{cash(me.cash)}</b></div>
         <div className="bignum"><span>Savings, earning {(g.economy.baseRate * 0.55).toFixed(1)}%</span><b>{cash(me.savings)}</b></div>
         <Amount label="Move between them" start={Math.max(0, me.cash * 0.5)} max={Math.max(me.cash, me.savings)}>
-          {(v) => <><Act onClick={() => v > 0 && store.send({ type: 'bank.save', amount: Math.min(v, Math.max(0, me.cash)) })} blocked={me.cash <= 0 ? 'No cash' : null}>Save</Act><Act onClick={() => v > 0 && store.send({ type: 'bank.save', amount: -Math.min(v, me.savings) })} blocked={me.savings <= 0 ? 'No savings' : null}>Withdraw</Act></>}
+          {(v) => <><Act onClick={() => store.send({ type: 'bank.save', amount: Math.min(v, Math.max(0, me.cash)) })} blocked={v <= 0 ? 'Enter an amount' : me.cash <= 0 ? 'No cash' : null}>Save</Act><Act onClick={() => store.send({ type: 'bank.save', amount: -Math.min(v, me.savings) })} blocked={v <= 0 ? 'Enter an amount' : me.savings <= 0 ? 'No savings' : null}>Withdraw</Act></>}
         </Amount>
         {!runsHome(g, me) && <p className="note">This is your own money. The household has {cash(homeOf(g, me).fund)} of its own.</p>}
       </Section>
@@ -62,7 +62,7 @@ function Loans() {
         {loans.map((l) => (
           <div key={l.id} className="loan">
             <Rows rows={[[`${cap1(LOAN_NAMES[l.kind])}${l.lender >= 0 ? ` (${g.people[l.lender].first})` : ''}`, cash(l.balance)], ['Repayments', `${cash(l.weekly)} a week at ${pct(l.rate, 1)}`], l.missed > 0 && ['Missed', plural(l.missed, 'payment'), 'bad']]} />
-            {l.business === null && <Amount label="Pay some off" start={Math.min(l.balance, Math.max(0, me.cash + me.savings) * 0.25)} max={Math.min(l.balance, me.cash + me.savings)}>{(v) => <Act onClick={() => v > 0 && store.send({ type: 'bank.repay', loan: l.id, amount: v })}>Pay</Act>}</Amount>}
+            {l.business === null && <Amount label="Pay some off" start={Math.min(l.balance, Math.max(0, me.cash + me.savings) * 0.25)} max={Math.min(l.balance, me.cash + me.savings)}>{(v) => <Act onClick={() => store.send({ type: 'bank.repay', loan: l.id, amount: v })} blocked={v <= 0 ? 'Enter an amount' : null}>Pay</Act>}</Amount>}
           </div>
         ))}
       </Section>
@@ -92,7 +92,7 @@ function Invest() {
     <>
       <Section title="Government bonds" note={`Safe, and dull. Paying ${g.economy.bondYield.toFixed(2)}% a year against inflation of ${g.economy.inflation.toFixed(1)}%.`}>
         <Rows rows={[['You hold', cash(bonds)]]} />
-        <Amount label="Amount" start={0} max={Math.max(bonds, me.cash + me.savings)}>{(v) => <><Act blocked={adult ? null : 'From 18'} onClick={() => v > 0 && store.send({ type: 'bank.shares', firm: BONDS, amount: v })}>Buy</Act><Act blocked={bonds ? null : 'You hold none'} onClick={() => v > 0 && store.send({ type: 'bank.shares', firm: BONDS, amount: -v })}>Sell</Act></>}</Amount>
+        <Amount label="Amount" start={0} max={Math.max(bonds, me.cash + me.savings)}>{(v) => <><Act blocked={!adult ? 'From 18' : v <= 0 ? 'Enter an amount' : null} onClick={() => store.send({ type: 'bank.shares', firm: BONDS, amount: v })}>Buy</Act><Act blocked={!bonds ? 'You hold none' : v <= 0 ? 'Enter an amount' : null} onClick={() => store.send({ type: 'bank.shares', firm: BONDS, amount: -v })}>Sell</Act></>}</Amount>
       </Section>
       <Section title="The exchange" note="Prices follow what the companies earn, and the mood of the country. Dealing costs 0.6%.">
         {listed.map((b) => {
@@ -103,7 +103,7 @@ function Invest() {
               {open === b.id && (
                 <div className="dealing">
                   <Amount label={`Shares (${sharesOnOffer(g, b).toLocaleString('en-GB')} to be had)`} start={Math.min(100, Math.floor(Math.max(0, me.cash) / b.sharePrice))} max={have || Math.floor(Math.max(0, me.cash + me.savings) / (b.sharePrice * 1.006))}>
-                    {(v) => <><Act blocked={adult ? null : 'From 18'} onClick={() => v > 0 && store.send({ type: 'bank.shares', firm: b.id, amount: v })}>Buy for {cash(v * b.sharePrice)}</Act><Act blocked={have ? null : 'You hold none'} onClick={() => v > 0 && store.send({ type: 'bank.shares', firm: b.id, amount: -v })}>Sell</Act></>}
+                    {(v) => <><Act blocked={!adult ? 'From 18' : v <= 0 ? 'Enter an amount' : null} onClick={() => store.send({ type: 'bank.shares', firm: b.id, amount: v })}>Buy for {cash(v * b.sharePrice)}</Act><Act blocked={!have ? 'You hold none' : v <= 0 ? 'Enter an amount' : null} onClick={() => store.send({ type: 'bank.shares', firm: b.id, amount: -v })}>Sell</Act></>}
                   </Amount>
                   <button type="button" className="link" onClick={() => store.show({ type: 'firm', id: b.id })}>Look at the company</button>
                 </div>

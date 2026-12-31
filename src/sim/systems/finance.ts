@@ -1,5 +1,5 @@
 import { BANK, type GameState, type Id, type Loan, type Person } from '../core/types';
-import { ageOf, debtsOf, firmsOf, homeOf, stakeOf } from '../core/query';
+import { ageOf, debtsOf, firmsOf, homeOf, relationOf, stakeOf } from '../core/query';
 import { clamp } from '../core/util';
 import { feed, tell } from '../core/log';
 import { valueOf } from './valuation';
@@ -179,6 +179,10 @@ export function serviceLoans(g: GameState): void {
       if (due > 0 && !p.edu.now && spend(g, p, due, 'Student loan')) repay(g, l, due);
       continue;
     }
+    if (l.kind === 'family' && l.missed >= 13) {
+      defaultOn(g, l, p);
+      continue;
+    }
     const due = Math.min(l.weekly, l.balance);
     if (spend(g, p, due, l.kind === 'mortgage' ? 'Mortgage' : 'Loan repayments')) {
       repay(g, l, due);
@@ -211,7 +215,13 @@ function defaultOn(g: GameState, l: Loan, p: Person): void {
       return;
     }
   }
-  if (l.lender >= 0) return;
+  if (l.lender >= 0) {
+    const lender = g.people[l.lender];
+    const r = relationOf(g, p.id, lender.id);
+    if (r) r.warmth = clamp(r.warmth - 25, -100, 100);
+    if (lender.player !== null) feed(g, lender.player, `${p.first} has stopped answering your calls about the money you lent. It is gone.`, 'bad');
+    return;
+  }
   tell(g, p, `You defaulted on your ${LOAN_NAMES[l.kind]}. No bank will look at you kindly for years.`, 'defaulted on a loan.', 'bad');
   p.health.stress = clamp(p.health.stress + 20);
 }

@@ -56,7 +56,7 @@ export function person(b: Brush, x: number, y: number, dx: number, dy: number, l
   const hair = b.tint(o.elder ? GREY_HAIR : HAIR[look.hair]);
   const hy = top - 2.6 * k;
   const back = dx < 0 || dy < 0;
-  if (look.style >= 3) b.ellipse(sx, hy + 1.6 * k, 3.5 * k, 3.7 * k, hair);
+  if (look.style === 3 || look.style === 4) b.ellipse(sx, hy + 1.6 * k, 3.5 * k, 3.7 * k, hair);
   b.ellipse(sx, hy, 2.8 * k, 3.1 * k, back ? hair : skin);
   if (!back) {
     c.beginPath();

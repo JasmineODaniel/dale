@@ -49,7 +49,7 @@ function makeLook(g: GameState, sex: Sex, parents: Person[]): Look {
     const hi = Math.max(...parents.map((p) => p.look[k]));
     return rint(g, lo, hi);
   };
-  return { skin: from('skin', 6), hair: from('hair', 5), style: rint(g, 0, 5), outfit: rint(g, 0, 11), height: clamp(gauss(g, sex === 'f' ? 0.96 : 1.04, 0.05), 0.85, 1.18), build: clamp(gauss(g, 1, 0.1), 0.8, 1.25), glasses: chance(g, 0.2) };
+  return { skin: from('skin', 6), hair: from('hair', 5), style: sex === 'm' && chance(g, 0.85) ? rint(g, 0, 2) : rint(g, 0, 5), outfit: rint(g, 0, 11), height: clamp(gauss(g, sex === 'f' ? 0.96 : 1.04, 0.05), 0.85, 1.18), build: clamp(gauss(g, 1, 0.1), 0.8, 1.25), glasses: chance(g, 0.2) };
 }
 
 /** What someone wants most, given who they are. Reconsidered as life changes. */

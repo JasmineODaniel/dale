@@ -20,7 +20,7 @@ export function Portrait({ look, age, sex, size = 72, sad = false }: { look: Loo
   return (
     <svg className="portrait" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
       <rect width="100" height="100" fill={PAPER[look.outfit % PAPER.length]} />
-      {s >= 3 && <path d={`M${50 - w - 5} ${cy}Q${50 - w - 7} ${cy - h - 8} 50 ${cy - h - 8}Q${50 + w + 7} ${cy - h - 8} ${50 + w + 5} ${cy}L${50 + w + (s === 4 ? 9 : 4)} ${s === 5 ? 70 : 84}H${50 - w - (s === 4 ? 9 : 4)}Z`} fill={shade(hair, 0.8)} />}
+      {(s === 3 || s === 4) && <path d={`M${50 - w - 5} ${cy}Q${50 - w - 7} ${cy - h - 8} 50 ${cy - h - 8}Q${50 + w + 7} ${cy - h - 8} ${50 + w + 5} ${cy}L${50 + w + (s === 4 ? 9 : 4)} 84H${50 - w - (s === 4 ? 9 : 4)}Z`} fill={shade(hair, 0.8)} />}
       <path d={`M${kid ? 22 : 13} 101Q${kid ? 24 : 16} 77 41 74H59Q${kid ? 76 : 84} 77 ${kid ? 78 : 87} 101Z`} fill={OUTFIT[look.outfit % OUTFIT.length]} />
       <path d="M41 60h18v13q-9 9-18 0Z" fill={shade(skin, 0.86)} />
       <ellipse cx={50 - w} cy={cy + 3} rx="4" ry="5.4" fill={shade(skin, 0.9)} />

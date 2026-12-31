@@ -21,8 +21,7 @@
 - **You do not steer your character by hand.** They follow the week you planned.
 - **No sound.**
 - **English only.**
-- **Marriage and birth.** Couples of any sex can form, but there is no adoption that you start
-  yourself outside the events that offer it.
+- **No adoption.** Couples of any sex can form, but children only arrive by birth.
 - **Long games grow.** A new save is about 5 MB before compression, and one after sixty years about
   13 MB. There may be a short pause when a late game saves.
 - **Balance.** It was tuned over simulated decades and bot-played lives, not by many real players.

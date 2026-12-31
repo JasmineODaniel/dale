@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { GameState, Id, Person, PlayerState } from '../sim/core/types';
 import type { WorldConfig } from '../sim/core/config';
-import { districtOf } from '../sim/core/query';
+import { ageOf, districtOf } from '../sim/core/query';
 import { createWorld, tick } from '../sim/engine';
 import { openEvents } from '../sim/events/engine';
 import { dispatch, type Command } from '../sim/player/commands';
@@ -32,6 +32,8 @@ const AUTOSAVE_WEEKS = 26;
 class Store {
   game: GameState | null = null;
   screen: Screen = 'title';
+  /** Age of the child the dice found, before any change. */
+  rolledAge = 0;
   /** The player whose turn it is at this screen. */
   seat: Id = 0;
   speed = 0;
@@ -86,6 +88,7 @@ class Store {
     const p = findFamily(g, roll);
     const pl = takeOver(g, `Player ${g.players.length + 1}`, p, roll);
     this.seat = pl.id;
+    this.rolledAge = ageOf(g, p);
     this.screen = 'birth';
     this.stopClock();
     this.changed();

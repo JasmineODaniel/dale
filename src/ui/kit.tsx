@@ -38,7 +38,7 @@ export function Meter({ label, value, bad = false, note }: { label: string; valu
   );
 }
 
-export function Rows({ rows }: { rows: ([ReactNode, ReactNode] | [ReactNode, ReactNode, 'good' | 'bad' | 'total'] | null | false)[] }) {
+export function Rows({ rows }: { rows: ([ReactNode, ReactNode] | [ReactNode, ReactNode, 'good' | 'bad' | 'total'] | null | undefined | false)[] }) {
   return (
     <dl className="rows">
       {rows.map((r, i) => r && (
@@ -126,15 +126,17 @@ export function Tabs<T extends string>({ value, options, onChange }: { value: T;
   );
 }
 
-export function PersonLine({ p, note, right, onClick }: { p: Person; note?: ReactNode; right?: ReactNode; onClick?: () => void }) {
+export function PersonLine({ p, note, right, onClick, still = false }: { p: Person; note?: ReactNode; right?: ReactNode; onClick?: () => void; still?: boolean }) {
   const g = store.game!;
-  return (
-    <button type="button" className="line" onClick={onClick ?? (() => store.show({ type: 'person', id: p.id }))}>
+  const inside = (
+    <>
       <Portrait look={p.look} age={ageOf(g, p)} sex={p.sex} size={38} />
       <span><b>{fullName(p)}</b><small>{note ?? `${ageOf(g, p)}`}</small></span>
       {right !== undefined && <span className="right">{right}</span>}
-    </button>
+    </>
   );
+  if (still) return <div className="line">{inside}</div>;
+  return <button type="button" className="line" onClick={onClick ?? (() => store.show({ type: 'person', id: p.id }))}>{inside}</button>;
 }
 export function Line({ title, note, right, onClick, tone }: { title: ReactNode; note?: ReactNode; right?: ReactNode; onClick: () => void; tone?: string }) {
   return (

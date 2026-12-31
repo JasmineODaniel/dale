@@ -2,9 +2,18 @@ import { useState } from 'react';
 import { store } from '../app/store';
 import { ageOf, districtOf, fullName } from '../sim/core/query';
 import { yearOf } from '../sim/core/time';
+import type { Person } from '../sim/core/types';
 import { reckon, successors } from '../sim/player/succession';
 import { Act, cap1, cash, Meter, PersonLine, Trend } from './kit';
 import { Portrait } from './portrait';
+
+/** The dozen or so moments that shaped a life, spread across all of it. */
+function turningPoints(p: Person): Person['diary'] {
+  const big = p.diary.filter((d) => d.tone === 'big' && !d.text.startsWith('You turned'));
+  const pool = big.length >= 6 ? big : p.diary.filter((d) => d.tone !== 'plain');
+  const most = 14;
+  return pool.length <= most ? pool : Array.from({ length: most }, (_, i) => pool[Math.round((i * (pool.length - 1)) / (most - 1))]);
+}
 
 /** The end of a life: what it held, and who might be lived as next. */
 export function Ending() {
@@ -12,7 +21,7 @@ export function Ending() {
   const me = store.me;
   const [hide, setHide] = useState(false);
   const next = successors(g, store.player).slice(0, 8);
-  const marks = me.diary.filter((d) => d.tone !== 'plain').slice(-14);
+  const marks = turningPoints(me);
   const others = g.players.filter((p) => !p.over);
   if (hide) return <button type="button" className="btn main return" onClick={() => setHide(false)}>Back to the record</button>;
   return (
@@ -30,11 +39,11 @@ export function Ending() {
             <h3>What it came to</h3>
             {reckon(g, me).map((r) => <div key={r.label}><Meter label={r.label} value={r.score} /><p className="note">{r.note}</p></div>)}
             <p className="note">There is no overall score. You would have to say which of these mattered.</p>
+            <Trend label="Net worth over a life" points={store.player.worth.map((w) => ({ x: w.week, y: w.value }))} show={cash} zero />
           </section>
           <section>
             <h3>What is remembered</h3>
             <ol className="diary">{marks.map((d, i) => <li key={i} className={d.tone}><time>{yearOf(g, d.week)}</time>{d.text}</li>)}</ol>
-            <Trend label="Net worth over a life" points={store.player.worth.map((w) => ({ x: w.week, y: w.value }))} show={cash} zero />
           </section>
         </div>
         <section>

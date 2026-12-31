@@ -3,7 +3,7 @@ import { store } from '../../app/store';
 import { ageOf, classOf, commutable, districtOf, familyOf, homeOf, relationLabel, relationOf, settlementOf } from '../../sim/core/query';
 import { billsOf, freeUnits, playerShare, runsHome } from '../../sim/systems/household';
 import { addressOf, ownerName } from '../../sim/systems/property';
-import { fairRent, isHome, PROPERTY_NAMES } from '../../sim/systems/valuation';
+import { fairRent, isHome } from '../../sim/systems/valuation';
 import { homeSupport } from '../../sim/systems/education';
 import { CLASS_NAMES } from '../../sim/data/backgrounds';
 import { ROLE } from '../../sim/data/roles';
@@ -34,7 +34,7 @@ export function HomePanel() {
   const d = districtOf(g, me);
   return (
     <>
-      <Section title={home ? addressOf(g, home) : 'No fixed address'} note={home ? `${PROPERTY_NAMES[home.kind]}, ${h.tenure === 'own' ? 'owned by the household' : `rented from ${ownerName(g, home.owner)}`}. ${settlementOf(g, me).name}, ${TIERS[d.tier].label.toLowerCase()} area.` : 'You are staying in a shelter. Rent somewhere below.'}>
+      <Section title={home ? addressOf(g, home) : 'No fixed address'} note={home ? `${h.tenure === 'own' ? 'Owned by the household' : `Rented from ${ownerName(g, home.owner)}`}. ${settlementOf(g, me).name}, ${TIERS[d.tier].label.toLowerCase()} area.` : 'You are staying in a shelter. Rent somewhere below.'}>
         <Meter label="Safety" value={d.safety} note="Affects burglary and worse" />
         <Meter label="Area" value={d.development} note="Streets, services and shops" />
         {home && <Meter label="Repair" value={home.condition} />}
@@ -87,7 +87,7 @@ function Moving() {
       </div>
       {me.job && !commutable(g, g.businesses[me.job.business].settlement, town) && <p className="note bad">Too far from your job. Moving there would mean giving it up.</p>}
       {list.slice(0, 12).map(({ p, rent }) => (
-        <Line key={p.id} title={addressOf(g, p)} note={`${PROPERTY_NAMES[p.kind]}, ${g.districts[p.district].name}. Standard ${p.level} of 5.`} right={rent ? `${cash(rent)} a week` : 'Yours'} onClick={() => store.show({ type: 'property', id: p.id })} />
+        <Line key={p.id} title={addressOf(g, p)} note={`Standard ${p.level} of 5, repair ${Math.round(p.condition)}. ${TIERS[g.districts[p.district].tier].label} area.`} right={rent ? `${cash(rent)} a week` : 'Yours'} onClick={() => store.show({ type: 'property', id: p.id })} />
       ))}
       {!list.length && <p className="note">Nothing to let there at that price. Try another town or wait a few weeks.</p>}
       {list.length > 12 && <p className="note">{list.length - 12} more. Narrow the rent to see them.</p>}

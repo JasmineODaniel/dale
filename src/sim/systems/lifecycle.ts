@@ -139,7 +139,7 @@ export function bear(g: GameState, m: Person, parents: Person[]): Person {
     q.health.mind = clamp(q.health.mind + 6);
     q.health.stress = clamp(q.health.stress + 12);
     const what = c.sex === 'f' ? 'daughter' : 'son';
-    tell(g, q, `Your ${what} ${c.first} was born.`, q === m || parents.length === 1 ? `has had a ${what}, ${c.first}.` : null, 'big');
+    tell(g, q, `Your ${what} ${c.first} was born.`, (q === m || parents.length === 1) && !parents.some((x) => x !== q && x.player !== null) ? `has had a ${what}, ${c.first}.` : null, 'big');
     for (const s of q.children) if (s !== c.id && g.people[s].alive) ensureRelation(g, s, c.id, 'kin', 40);
     for (const gp of q.parents) if (g.people[gp].alive) ensureRelation(g, gp, c.id, 'kin', 45);
   }

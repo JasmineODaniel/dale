@@ -1,7 +1,7 @@
 import { STATE, type Id } from '../../core/types';
 import { chance } from '../../core/rng';
 import { clamp, nice } from '../../core/util';
-import { ageOf, commutable, districtOfHousehold, familyOf, homeOf, money } from '../../core/query';
+import { ageOf, districtOfHousehold, familyOf, homeOf, money } from '../../core/query';
 import { charge, creditLimit, funds, openLoan } from '../../systems/finance';
 import { addressOf, convey, DEPOSIT, offerOdds } from '../../systems/property';
 import { freeUnits, newHome, runsHome, settleIn } from '../../systems/household';
@@ -100,16 +100,8 @@ export function moveHome(a: Act, id: Id): Result {
   if (up) charge(g, me, up, 'Deposit on a home');
   settleIn(g, h, id, own ? 'own' : 'rent');
   const now = g.districts[p.district];
-  let note = '';
-  for (const q of familyOf(g, h)) {
-    if (q.job && !commutable(g, g.businesses[q.job.business].settlement, now.settlement)) {
-      g.businesses[q.job.business].staff = g.businesses[q.job.business].staff.filter((x) => x !== q.id);
-      q.job = null;
-      note += q.id === me.id ? ' It is too far to keep your job.' : ` ${q.first} had to give up a job.`;
-    }
-  }
   if (now.settlement !== was.settlement) me.health.stress = clamp(me.health.stress + 6);
-  return done(`You have moved to ${now.name}.${note}`);
+  return done(`You have moved to ${now.name}.`);
 }
 
 export function setLifestyle(a: Act, level: number): Result {

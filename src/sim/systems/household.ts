@@ -5,7 +5,7 @@ import { ageOf, commutable, dependants, districtOfHousehold, familyOf, needs, ot
 import { feed, tell } from '../core/log';
 import { ensureRelation, makeHousehold } from '../world/people';
 import { charge, earn, funds, INCOME_MEMORY, spend } from './finance';
-import { netWage } from './employment';
+import { leaveJob, netWage } from './employment';
 import { fairRent, isHome, valueOf } from './valuation';
 
 export interface Bills {
@@ -204,6 +204,15 @@ export function settleIn(g: GameState, h: Household, property: Id, tenure: 'own'
   h.tenure = tenure;
   p.tenants.push(h.id);
   if (tenure === 'rent' && p.rent <= 0) p.rent = fairRent(g, p);
+  for (const q of familyOf(g, h)) dropFarJob(g, q);
+}
+
+/** Nobody can keep a job they can no longer travel to. */
+function dropFarJob(g: GameState, p: Person): void {
+  if (!p.job || commutable(g, settlementOf(g, p).id, g.businesses[p.job.business].settlement)) return;
+  const firm = g.businesses[p.job.business].name;
+  leaveJob(g, p);
+  tell(g, p, `You had to give up your job at ${firm}. It was too far from your new home.`, 'has given up a job that was too far from home.', 'bad');
 }
 
 export const freeUnits = (g: GameState, id: Id): number => {
@@ -245,6 +254,7 @@ export function transfer(g: GameState, p: Person, to: Household): void {
   p.household = to.id;
   to.members.push(p.id);
   closeIfEmpty(g, from, to);
+  if (to.property !== null) dropFarJob(g, p);
 }
 
 export function closeIfEmpty(g: GameState, h: Household, heir: Household | null): void {

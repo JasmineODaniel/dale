@@ -4,7 +4,7 @@ import { clamp, nice } from '../core/util';
 import { ageOf, commutable, fullName, homeOf, settlementOf } from '../core/query';
 import { feed, news, tell } from '../core/log';
 import { CLIENTS } from '../data/names';
-import { PRIVATE_SECTORS, SECTORS } from '../data/sectors';
+import { SECTORS } from '../data/sectors';
 import { emptyLedger, firmName, makeBusiness } from '../world/employers';
 import { marketFor } from './economy';
 import { charge, creditLimit, earn, funds, openLoan, spend } from './finance';

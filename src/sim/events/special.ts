@@ -92,7 +92,7 @@ export const SPECIAL: EventDef[] = [
       if (!x.diagnosed) {
         const fee = Math.round((c.me.health.insured ? 12 : 55) * c.g.economy.cpi);
         return [
-          { id: 'doctor', label: `See a doctor (${money(c.g, fee)})`, blocked: funds(c.g, payer) < fee ? 'There is no money for it' : null, run: (c) => { charge(c.g, payer, fee, 'Medical bills'); x.diagnosed = true; trigger(c.g, c.pl, 'ill', { cond: d.id }); return `They ran some tests. You have ${d.name.toLowerCase()}.`; } },
+          { id: 'doctor', label: funds(c.g, payer) < fee ? 'Queue at the free clinic' : `See a doctor (${money(c.g, fee)})`, run: (c) => { charge(c.g, payer, funds(c.g, payer) < fee ? 0 : fee, 'Medical bills'); x.diagnosed = true; trigger(c.g, c.pl, 'ill', { cond: d.id }); return `They ran some tests. You have ${d.name.toLowerCase()}.`; } },
           { id: 'wait', label: 'Wait and see if it passes', hint: 'Some things do. Some things do not.', run: (c) => { x.refused = true; stress(c.me, 4); return 'You bought something from the chemist and went to bed early.'; } },
         ];
       }
@@ -100,7 +100,7 @@ export const SPECIAL: EventDef[] = [
         const make = (priv: boolean): Choice => {
           const cost = treatmentCost(c.g, c.me, t, priv);
           const p = treatmentOdds(c.g, c.me, x, t, priv);
-          return { id: `${t.id}${priv ? 'p' : ''}`, label: `${t.name}${t.hospital ? (priv ? ', private' : ', public hospital') : ''} (${cost ? `${money(c.g, cost)}${t.kind === 'managed' ? ' a week' : ''}` : 'free'})`, hint: `${Math.round(p * 100)}% chance it works${t.weeks ? `, about ${t.weeks + (priv || t.weeks < 4 ? 0 : 2)} weeks` : ''}${t.complication > 0.03 ? ', with a risk of complications' : ''}`, blocked: cost > 0 && funds(c.g, payer) < cost && !(t.hospital && !priv) ? 'There is no money for it' : null, run: (c) => { beginTreatment(c.g, c.me, x, t, payer, priv); return !c.me.alive ? 'You did not wake up.' : t.kind === 'managed' ? 'You will take these every day from now on.' : 'It has begun.'; } };
+          return { id: `${t.id}${priv ? 'p' : ''}`, label: `${t.name}${t.hospital ? (priv ? ', private' : ', public hospital') : ''} (${cost ? `${money(c.g, cost)}${t.kind === 'managed' ? ' a week' : ''}` : 'free'})`, hint: `${Math.round(p * 100)}% chance it works${t.weeks ? `, about ${t.weeks + (priv || t.weeks < 4 ? 0 : 2)} weeks` : ''}${t.complication > 0.03 ? ', with a risk of complications' : ''}${funds(c.g, payer) < cost && !priv ? '. You pay what you can, and wait longer' : ''}`, blocked: funds(c.g, payer) < cost && (priv || t.kind === 'managed') ? 'There is no money for it' : null, run: (c) => { beginTreatment(c.g, c.me, x, t, payer, priv); return !c.me.alive ? 'You did not wake up.' : t.kind === 'managed' ? 'You will take these every day from now on.' : 'It has begun.'; } };
         };
         return t.hospital && funds(c.g, payer) > treatmentCost(c.g, c.me, t, true) ? [make(false), make(true)] : [make(false)];
       });

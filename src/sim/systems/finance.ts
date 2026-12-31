@@ -77,7 +77,7 @@ export function firmValue(g: GameState, id: Id): number {
   const recent = b.history.slice(-13);
   const avg = recent.length ? recent.reduce((s, x) => s + x, 0) / recent.length : 0;
   const debt = g.loans.reduce((s, l) => (!l.closed && l.business === id ? s + l.balance : s), 0);
-  return Math.max(500, b.cash + b.equipment * 2200 * g.economy.cpi + Math.max(0, avg) * 52 * 3.2 + b.reputation * 40 - debt);
+  return Math.max(500, b.cash + b.equipment * 2200 * g.economy.cpi + Math.max(0, avg) * 52 * 6 + b.reputation * 40 - debt);
 }
 export function worthOf(g: GameState, p: Person): Worth {
   const cash = p.player !== null ? p.cash + p.savings : homeOf(g, p).head === p.id ? homeOf(g, p).fund : 0;
@@ -227,7 +227,7 @@ function defaultOn(g: GameState, l: Loan, p: Person): void {
 }
 
 export function payInterest(g: GameState): void {
-  const r = Math.max(0, g.economy.baseRate - 0.8) / 100 / 52;
+  const r = (g.economy.baseRate * 0.55) / 100 / 52;
   for (const pl of g.players) {
     const p = g.people[pl.person];
     if (!p.alive || p.savings <= 0) continue;

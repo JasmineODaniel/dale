@@ -118,7 +118,7 @@ function closeBooks(g: GameState, b: Business, cap: number, sold: number, asked:
       if (p.owner >= 0) earn(g, g.people[p.owner], p.rent * 0.85, 'Rent received');
     }
   }
-  l.other = b.equipment * 14 * g.economy.cpi + l.revenue * 0.035 + b.marketing;
+  l.other = b.equipment * 14 * g.economy.cpi + l.revenue * 0.075 + b.marketing;
   if (s.stocked && b.autoStock) {
     // Keep about a week and a half of expected sales on the shelf.
     const want = Math.min(cap, Math.max(sold, asked) * 1.1 + 5) * 1.5 - b.stock;
@@ -182,6 +182,8 @@ function runItself(g: GameState, b: Business, cap: number, sold: number, asked: 
   // Pay follows how hard posts are to fill and how much there is to share.
   if (b.staff.length < b.target || avg > wagesWeek * 0.25) b.pay = Math.min(1.5, b.pay + 0.005);
   else if (b.pay > 0.95 && avg < wagesWeek * 0.1) b.pay -= 0.005;
+  // Comfortable margins get competed away: somebody always cuts prices to win the street.
+  if (avg > b.last.revenue * 0.14 && use < 0.98) b.price = Math.max(0.8, b.price - 0.014);
   if (avg < 0 && use > 0.9) b.price = Math.min(1.3, b.price + 0.02);
   if (b.cash > wagesWeek * 10 && b.equipment < 10 && chance(g, 0.12)) {
     b.cash -= upgradeCost(g, b);
@@ -316,7 +318,13 @@ export function foundFirm(g: GameState, p: Person, sector: SectorId, o: { name?:
 
 /** Residents who see unmet demand, have the nerve and the money, and set up on their own. */
 export function newVentures(g: GameState): void {
-  const hot = g.markets.filter((m) => m.demand > m.supply * 1.03 || m.price > 1.06);
+  // Fat margins attract more than one newcomer at a time.
+  const tries = g.markets.some((m) => m.price > 1.12) ? 3 : 1;
+  for (let i = 0; i < tries; i++) venture(g);
+}
+
+function venture(g: GameState): void {
+  const hot = g.markets.filter((m) => m.demand > m.supply * 1.03 || m.price > 1.08);
   if (!hot.length || !chance(g, 0.75)) return;
   const m = pickWeighted(g, hot, (x) => x.demand / Math.max(1, x.supply))!;
   const s = SECTORS[m.sector];

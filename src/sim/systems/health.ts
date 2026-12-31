@@ -130,11 +130,14 @@ export function treatmentOdds(g: GameState, p: Person, c: Condition, t: Treatmen
 }
 
 export function beginTreatment(g: GameState, p: Person, c: Condition, t: Treatment, payer: Person, isPrivate: boolean): void {
-  charge(g, payer, treatmentCost(g, p, t, isPrivate), 'Medical bills');
+  const cost = treatmentCost(g, p, t, isPrivate);
+  const short = !isPrivate && funds(g, payer) < cost;
+  // The state system turns nobody away. People who cannot pay give what they have and wait longer.
+  charge(g, payer, short ? Math.max(0, funds(g, payer)) * 0.5 : cost, 'Medical bills');
   c.diagnosed = true;
   c.refused = false;
   c.treatment = t.id;
-  c.weeksLeft = t.weeks + (isPrivate || t.weeks < 4 ? 0 : 2);
+  c.weeksLeft = t.weeks + (isPrivate || t.weeks < 4 ? 0 : 2) + (short ? 3 : 0);
   if (t.kind === 'surgery' && chance(g, t.complication * (1.6 - p.health.body / 100))) {
     p.health.body = clamp(p.health.body - 16);
     c.weeksLeft += 5;
@@ -173,6 +176,11 @@ function crisis(g: GameState, p: Person, c: Condition, d: ConditionDef): void {
     return;
   }
   c.severity = 58;
+  c.diagnosed = true;
+  // Once somebody is on the ward, the hospital starts the treatment they had been putting off.
+  const t = d.treatments.find((x) => x.hospital) ?? d.treatments[0];
+  c.treatment = t.id;
+  c.weeksLeft = t.weeks + 1;
   p.health.body = clamp(p.health.body - 14);
   tell(g, p, `You collapsed and were taken to hospital with ${d.name.toLowerCase()}. It was close.`, `was rushed to hospital with ${d.name.toLowerCase()}.`, 'bad');
 }

@@ -91,7 +91,7 @@ function monthly(g: GameState): void {
   }
   e.unemployment = (idle / Math.max(1, labour)) * 100;
   // Idle workers draw in investment and cheap money; a shortage of them does the reverse. Slowly.
-  e.appetite = clamp(e.appetite * (1 + clamp((e.unemployment - 6.5) * 0.0011 + (4 - e.baseRate) * 0.0006, -0.02, 0.012)), 0.4, 6);
+  e.appetite = clamp(e.appetite * (1 + clamp((e.unemployment - 6.5) * 0.0009 + (4 - e.baseRate) * 0.0006, -0.02, 0.012)), 0.4, 6);
   publicPosts(g);
   const income = realIncome(g);
   e.incomeNow = income.reduce((a, b) => a + b, 0);
@@ -103,7 +103,7 @@ function monthly(g: GameState): void {
     const pull = start * ((m.settlement === -1 ? e.incomeNow : income[m.settlement]) / start) ** (m.settlement === -1 ? 0.45 : 0.6) * e.appetite;
     m.demand = m.base * pull * m.trend * (1 + e.cycle * 0.16 * s.cyclical) * (0.9 + e.confidence / 550) * m.price ** -s.elasticity;
     const gap = m.demand / Math.max(1, m.supply) - 0.89;
-    m.price = clamp(m.price * (1 + clamp(gap * 0.05, -0.02, 0.025) + (1 - m.price) * 0.012), 0.72, 1.45);
+    m.price = clamp(m.price * (1 + clamp(gap * 0.05, -0.02, 0.025) + (1 - m.price) * 0.012), 0.78, 1.28);
   }
   neighbourhoods(g);
   e.history.push({ week: g.week, inflation: e.inflation, unemployment: e.unemployment, baseRate: e.baseRate, property: e.propertyIndex, cycle: e.cycle });

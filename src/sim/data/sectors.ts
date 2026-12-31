@@ -28,7 +28,7 @@ export interface SectorDef {
 }
 
 const s = (id: SectorId, name: string, unit: string, local: boolean, unitPrice: number, output: number, inputs: number, stocked: boolean, premises: PropertyKind[], setup: number, elasticity: number, cyclical: number, skill: SkillId, firms: number, size: [number, number], home = false): SectorDef =>
-  ({ id, name, unit, local, unitPrice, output, inputs, stocked, premises, setup, elasticity, cyclical, skill, firms, size, home });
+  ({ id, name, unit, local, unitPrice, output: output * 0.84, inputs, stocked, premises, setup, elasticity, cyclical, skill, firms, size, home });
 
 export const SECTORS: Record<SectorId, SectorDef> = {
   farming: s('farming', 'Farming', 'crates', false, 32, 42, 0.32, false, ['farm'], 24000, 0.6, 0.1, 'craft', 11, [2, 7]),

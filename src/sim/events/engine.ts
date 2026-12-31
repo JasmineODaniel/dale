@@ -3,6 +3,7 @@ import { chance, shuffle } from '../core/rng';
 import { ageOf } from '../core/query';
 import { feed } from '../core/log';
 import { nearest } from '../systems/crime';
+import { CONDITION } from '../data/conditions';
 import type { Choice, Ctx, EventDef } from './kit';
 import { YOUTH } from './youth';
 import { FAMILY } from './family';
@@ -48,8 +49,9 @@ export function eventWeek(g: GameState, pl: PlayerState): void {
   if (c.me.missing) return;
   // Consequences of things already happening come first, and do not wait their turn.
   for (const x of c.me.health.conditions) {
-    if (x.treatment || pl.events.some((e) => e.def === 'ill' && e.data.cond === x.def)) continue;
-    const worse = x.refused && x.severity > 55 && g.week - (pl.cooldown[`ill:${x.def}`] ?? -99) > 4;
+    // A cold that will clear by itself is not a decision.
+    if (x.treatment || (CONDITION[x.def].growth < 0 && x.severity < 42) || pl.events.some((e) => e.def === 'ill' && e.data.cond === x.def)) continue;
+    const worse = x.refused && x.severity > 55 && g.week - (pl.cooldown[`ill:${x.def}`] ?? -99) > 12;
     if ((!x.refused && g.week - (pl.cooldown[`ill:${x.def}`] ?? -99) > 2) || worse) {
       pl.cooldown[`ill:${x.def}`] = g.week;
       trigger(g, pl, 'ill', { cond: x.def });

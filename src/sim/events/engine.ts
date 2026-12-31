@@ -35,6 +35,7 @@ const BREATHER = 3;
 export function eventWeek(g: GameState, pl: PlayerState): void {
   const c = ctx(g, pl);
   if (!c.me.alive || pl.over) return;
+  pl.events = pl.events.filter((e) => stillStands(g, e));
   for (const e of [...pl.events]) if (g.week - e.week >= PATIENCE) {
     const open = events().get(e.def)!.choices(c, e).filter((x) => !x.blocked);
     const last = open[open.length - 1];

@@ -6,13 +6,13 @@ import { news } from '../core/log';
 import { PARTIES } from '../data/names';
 import { PRIVATE_SECTORS, SECTORS } from '../data/sectors';
 import { WEEKS_PER_YEAR, weekOfYear } from '../core/time';
-import { TIERS } from '../data/geography';
+import { INSTITUTION_STAFF, TIERS } from '../data/geography';
 
 export function newEconomy(): Economy {
   return {
     cycle: 0.1, inflation: 2.4, cpi: 1, wageIndex: 1, baseRate: 3.5, confidence: 55, unemployment: 6, propertyIndex: 1,
     minWage: 270, pension: 250, welfare: 135, taxFree: 190, taxRate: 0.19, topRate: 0.36, schoolFunding: 1, treasury: 4_000_000,
-    government: { ...PARTIES[2], since: 0 }, incomeBase: 1, incomeNow: 1, bondYield: 4, history: [],
+    government: { ...PARTIES[2], since: 0 }, appetite: 1, incomeBase: 1, incomeNow: 1, bondYield: 4, history: [],
   };
 }
 
@@ -39,7 +39,7 @@ export function openMarkets(g: GameState, capacity: (sector: SectorId, settlemen
       const share = place === -1 ? 1 : income[place] / total;
       // Local demand follows where the money lives, blended with where firms already are.
       const demand = (supply * 0.65 + all * share * 0.35) * 0.96;
-      g.markets.push({ sector, settlement: place, base: demand / (place === -1 ? total : income[place]), demand, supply, price: 1, trend: 1 });
+      g.markets.push({ sector, settlement: place, open: place === -1 ? total : income[place], base: demand / (place === -1 ? total : income[place]), demand, supply, price: 1, trend: 1 });
     }
   }
 }
@@ -59,7 +59,9 @@ export function economyTick(g: GameState): void {
     e.inflation += 3 + rnd(g) * 3;
     news(g, 'Fuel and grain prices jump. Expect it at the till within weeks.', 'bad');
   }
-  const target = 2.3 + e.cycle * 2.2;
+  // When firms everywhere are short of capacity, that shows up as inflation.
+  const tight = g.markets.reduce((s, m) => s + m.price, 0) / Math.max(1, g.markets.length) - 1;
+  const target = 2.3 + e.cycle * 2.2 + tight * 7;
   e.inflation = clamp(e.inflation + (target - e.inflation) * 0.02 + gauss(g, 0, 0.05), -2, 18);
   e.cpi *= 1 + e.inflation / 100 / WEEKS_PER_YEAR;
   e.wageIndex *= 1 + (e.inflation * 0.85 + 0.7 + e.cycle * 0.6) / 100 / WEEKS_PER_YEAR;
@@ -70,7 +72,7 @@ export function economyTick(g: GameState): void {
     if (Math.abs(e.baseRate - before) >= 0.5) news(g, `The central bank ${e.baseRate > before ? 'raises' : 'cuts'} its rate to ${e.baseRate}%.`, e.baseRate > before ? 'bad' : 'good');
   }
   e.bondYield = Math.max(0.5, e.baseRate + 0.6);
-  e.propertyIndex *= 1 + (e.inflation * 0.75 + 1 + e.cycle * 5 - (e.baseRate - 3.8) * 0.9) / 100 / WEEKS_PER_YEAR;
+  e.propertyIndex *= 1 + (e.inflation * 0.85 + 0.8 + e.cycle * 5 - (e.baseRate - 3.8) * 0.9 - (e.propertyIndex / e.wageIndex - 1) * 14) / 100 / WEEKS_PER_YEAR;
   e.confidence = clamp(e.confidence + (52 + e.cycle * 34 - (e.unemployment - 7) * 1.6 - Math.max(0, e.inflation - 4) * 2 - e.confidence) * 0.05);
   if (g.week % 4 === 0) monthly(g);
   if (weekOfYear(g.week) === 20 && Math.floor(g.week / WEEKS_PER_YEAR) % 4 === 2) election(g);
@@ -88,21 +90,31 @@ function monthly(g: GameState): void {
     if (!p.job && !g.businesses.some((b) => b.closed === null && b.manager === p.id)) idle++;
   }
   e.unemployment = (idle / Math.max(1, labour)) * 100;
+  // Idle workers draw in investment and cheap money; a shortage of them does the reverse. Slowly.
+  e.appetite = clamp(e.appetite * (1 + clamp((e.unemployment - 6.5) * 0.0011 + (4 - e.baseRate) * 0.0006, -0.02, 0.012)), 0.4, 6);
+  publicPosts(g);
   const income = realIncome(g);
   e.incomeNow = income.reduce((a, b) => a + b, 0);
   for (const m of g.markets) {
     const s = SECTORS[m.sector];
     m.trend = clamp(m.trend * (1 + gauss(g, 0, 0.006)) + (1 - m.trend) * 0.01, 0.65, 1.5);
-    const purse = m.settlement === -1 ? e.incomeNow : income[m.settlement];
-    // Exports make up part of what nationwide firms sell, so home incomes are not everything.
-    const pull = m.settlement === -1 ? purse * 0.6 + e.incomeBase * 0.4 * (1 + g.week / WEEKS_PER_YEAR * 0.004) : purse;
+    // Richer people spend a smaller part of what they earn, so demand rises more slowly than income.
+    const start = m.settlement === -1 ? e.incomeBase : m.open;
+    const pull = start * ((m.settlement === -1 ? e.incomeNow : income[m.settlement]) / start) ** (m.settlement === -1 ? 0.45 : 0.6) * e.appetite;
     m.demand = m.base * pull * m.trend * (1 + e.cycle * 0.16 * s.cyclical) * (0.9 + e.confidence / 550) * m.price ** -s.elasticity;
-    const gap = m.demand / Math.max(1, m.supply) - 0.95;
-    m.price = clamp(m.price * (1 + clamp(gap * 0.05, -0.02, 0.025)), 0.72, 1.45);
+    const gap = m.demand / Math.max(1, m.supply) - 0.89;
+    m.price = clamp(m.price * (1 + clamp(gap * 0.05, -0.02, 0.025) + (1 - m.price) * 0.012), 0.72, 1.45);
   }
   neighbourhoods(g);
   e.history.push({ week: g.week, inflation: e.inflation, unemployment: e.unemployment, baseRate: e.baseRate, property: e.propertyIndex, cycle: e.cycle });
   if (e.history.length > 400) e.history.shift();
+}
+
+/** Schools, hospitals and councils grow with the population they serve, budget allowing. */
+function publicPosts(g: GameState): void {
+  const people = g.people.reduce((n, p) => n + (p.alive ? 1 : 0), 0);
+  const scale = (people / g.config.population) * (0.75 + g.economy.schoolFunding * 0.25);
+  for (const i of g.institutions) g.businesses[i.business].target = Math.max(1, Math.round(INSTITUTION_STAFF[i.kind] * scale));
 }
 
 /** Streets improve or decline with what residents earn, what is open, and what stands empty. */

@@ -104,3 +104,8 @@ export const TIERS: Record<Tier, TierInfo> = {
   rural: { label: 'Rural', price: 0.55, safety: 80, development: 36, school: 50, homes: [['cottage', 8], ['house', 2]], shops: 4, land: 8 },
   commercial: { label: 'Commercial', price: 1.7, safety: 60, development: 72, school: 60, homes: [['apartments', 1]], shops: 24, land: 4 },
 };
+
+/** Posts in each kind of public institution at the starting population. */
+export const INSTITUTION_STAFF: Record<InstitutionKind, number> = {
+  primary: 2, secondary: 4, vocational: 3, university: 6, hospital: 8, clinic: 2, police: 3, council: 4, bank: 2, market: 1, cinema: 1, station: 1, library: 1,
+};

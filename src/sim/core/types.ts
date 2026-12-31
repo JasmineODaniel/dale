@@ -353,6 +353,8 @@ export interface Market {
   sector: SectorId;
   /** -1 for markets that span the country. */
   settlement: Id;
+  /** Real income of the market's customers when the game began. */
+  open: number;
   base: number;
   demand: number;
   supply: number;
@@ -379,6 +381,8 @@ export interface Economy {
   schoolFunding: number;
   treasury: number;
   government: { party: string; stance: 'welfare' | 'market' | 'centre'; since: Week };
+  /** Slow-moving willingness to spend and invest, 1 at the start of the game. */
+  appetite: number;
   incomeBase: number;
   incomeNow: number;
   bondYield: number;

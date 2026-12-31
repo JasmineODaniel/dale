@@ -3,7 +3,7 @@ import { chance, gauss, pick, pickWeighted, rint, rnd, shuffle } from '../core/r
 import { clamp, nice } from '../core/util';
 import { ageOf, commutable, settlementOf } from '../core/query';
 import { FIRM_WORDS, PROPERTY_ROADS } from '../data/names';
-import { TIERS } from '../data/geography';
+import { INSTITUTION_STAFF, TIERS } from '../data/geography';
 import { PRIVATE_SECTORS, SECTORS } from '../data/sectors';
 import type { RoleDef } from '../data/roles';
 import { CLASS_WAGE } from '../data/backgrounds';
@@ -11,10 +11,6 @@ import { idealTeam, marketWage } from '../systems/staffing';
 import { fairRent } from '../systems/valuation';
 import { educate } from './people';
 import type { LandResult } from './land';
-
-const INSTITUTION_STAFF: Record<InstitutionKind, number> = {
-  primary: 2, secondary: 4, vocational: 3, university: 6, hospital: 8, clinic: 2, police: 3, council: 4, bank: 2, market: 1, cinema: 1, station: 1, library: 1,
-};
 
 export function emptyLedger(): Business['last'] {
   return { sold: 0, revenue: 0, wages: 0, inputs: 0, rent: 0, other: 0, interest: 0, tax: 0, profit: 0 };
@@ -124,9 +120,10 @@ const FIELDS_BY_LEVEL: Record<number, FieldId[]> = {
 export function staffEmployers(g: GameState): void {
   const isBoss = new Set(g.businesses.map((b) => b.manager).filter((x) => x !== null));
   const pool = new Set(g.people.filter((p) => p.alive && !isBoss.has(p.id) && ageOf(g, p) >= 19 && ageOf(g, p) < 66));
-  const labour = pool.size * 0.93;
-  const wanted = g.businesses.reduce((s, b) => s + b.target, 0);
-  const scale = Math.min(1.15, labour / wanted);
+  const labour = pool.size * 0.94;
+  const state = g.businesses.reduce((s, b) => s + (b.state ? b.target : 0), 0);
+  const wanted = g.businesses.reduce((s, b) => s + (b.state ? 0 : b.target), 0);
+  const scale = Math.min(1.15, (labour - state) / wanted);
   for (const b of g.businesses) if (!b.state) b.target = Math.max(1, Math.round(b.target * scale + rnd(g) * 0.4 - 0.2));
   const slots: { b: Business; r: RoleDef }[] = g.businesses.flatMap((b) => idealTeam(g, b, b.target).map((r) => ({ b, r })));
   slots.sort((x, y) => y.r.wage - x.r.wage);

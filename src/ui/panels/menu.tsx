@@ -5,6 +5,9 @@ import { deserialise, serialise, type SaveSummary } from '../../sim/save';
 import { fullName } from '../../sim/core/query';
 import { Act, Line, Section, Sure } from '../kit';
 
+/** Pages that embed the game usually refuse downloads, so the button is only offered on its own page. */
+const FRAMED = window.self !== window.top;
+
 export function useSaves(): [SaveSummary[] | null, () => void, boolean] {
   const [list, setList] = useState<SaveSummary[] | null>(null);
   const [keeps, setKeeps] = useState(true);
@@ -39,10 +42,10 @@ export function MenuPanel() {
   };
   return (
     <>
-      <Section title="Save" note={keeps ? 'The game also saves by itself twice a year and when you leave.' : 'This browser window will not store games. Saves last until you close it, so download a copy to keep one.'}>
+      <Section title="Save" note={keeps ? 'The game also saves by itself twice a year and when you leave.' : 'This browser window will not store games. Saves last until you close it, so ' + (FRAMED ? 'play from the project itself to keep one.' : 'download a copy to keep one.')}>
         <div className="acts">
           <Act kind="main" blocked={busy || null} onClick={() => act('Saving', () => store.save(`save-${Date.now()}`))}>Save now</Act>
-          <Act onClick={() => act('Preparing the file', download)}>Download a copy</Act>
+          {!FRAMED && <Act onClick={() => act('Preparing the file', download)}>Download a copy</Act>}
           <Act onClick={() => file.current?.click()}>Open a file</Act>
           <input ref={file} type="file" accept=".dale,.json" hidden aria-label="Saved game file" onChange={(e) => { const f = e.target.files?.[0]; if (f) act('Opening', () => openFile(f)); e.target.value = ''; }} />
         </div>

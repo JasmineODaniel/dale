@@ -4,7 +4,7 @@ import { dispatch } from '../src/sim/player/commands';
 import { findFamily, readDice, rollDice, takeOver } from '../src/sim/player/dice';
 import { viewEvent } from '../src/sim/events/engine';
 import { rnd } from '../src/sim/core/rng';
-import { ageOf, classOf, homeOf } from '../src/sim/core/query';
+import { ageOf, classOf, commutable, homeOf, settlementOf } from '../src/sim/core/query';
 import { worthOf } from '../src/sim/systems/finance';
 import { nextStage, schoolsFor, barrier } from '../src/sim/systems/education';
 import { ROLE } from '../src/sim/data/roles';
@@ -23,6 +23,7 @@ for (let n = 0; n < lives; n++) {
   const marks: string[] = [];
   const by = (age: number, text: string): void => void (marks.length < 40 && marks.push(`${age}:${text}`));
   let lastWorth = 0;
+  const total: Record<string, number> = {};
   while (!pl.over && g.week < 52 * 90) {
     tick(g);
     for (const e of [...pl.events]) {
@@ -34,8 +35,10 @@ for (let n = 0; n < lives; n++) {
       const r = dispatch(g, 0, { type: 'choose', event: e.id, choice: pick.id });
       if (!r.ok) throw new Error(`${e.def}/${pick.id}: ${r.text}`);
     }
+    for (const f of pl.flows) total[f.label] = (total[f.label] ?? 0) + f.amount / g.economy.cpi;
     if (pl.over) break;
     const age = ageOf(g, me);
+    if (age >= 18 && age < 66 && !me.edu.now) (total.adult = (total.adult ?? 0) + 1), (total.working = (total.working ?? 0) + (me.job ? 1 : 0));
     if (style === 'lazy') continue;
     if (g.week % 4 === 0) {
       const top = me.rels.map((i) => g.relations[i]).map((r) => g.people[r.a === me.id ? r.b : r.a]).filter((q) => q.alive).slice(0, 3);
@@ -49,7 +52,8 @@ for (let n = 0; n < lives; n++) {
         if (placed) by(age, 'uni');
       }
       if (!placed && age >= 18) {
-        const v = [...g.vacancies].sort((a, b) => fitFor(g, me, ROLE[b.role]) * b.wage - fitFor(g, me, ROLE[a.role]) * a.wage).slice(0, 6);
+        const town = settlementOf(g, me).id;
+        const v = g.vacancies.filter((x) => commutable(g, town, g.businesses[x.business].settlement) && fitFor(g, me, ROLE[x.role]) > 0.45).sort((a, b) => fitFor(g, me, ROLE[b.role]) * b.wage - fitFor(g, me, ROLE[a.role]) * a.wage).slice(0, 6);
         for (const x of v) if (dispatch(g, 0, { type: 'job.apply', vacancy: x.id, part: false }).ok) break;
       }
     }
@@ -64,9 +68,15 @@ for (let n = 0; n < lives; n++) {
       const flat = g.properties.find((p) => ['apartments', 'terrace'].includes(p.kind) && !p.works && p.tenants.length < p.units && p.ask === null && p.rent < me.job!.wage * 0.3 && p.rent > 0);
       if (flat && dispatch(g, 0, { type: 'home.move', property: flat.id }).ok) by(age, `moved@${flat.rent}`);
     }
-    if (g.week % 520 === 0) lastWorth = Math.round(worthOf(g, me).total / g.economy.cpi);
+    if (g.week % 520 === 0) {
+      const v = worthOf(g, me);
+      const k = (x: number): number => Math.round(x / g.economy.cpi / 1000);
+      lastWorth = Math.round(v.total / g.economy.cpi);
+      by(age, `[cash ${k(v.cash)}k prop ${k(v.property)}k firms ${k(v.firms)}k shares ${k(v.shares)}k debt ${k(v.debt)}k ${Object.entries(pl.flows.reduce((o: Record<string, number>, f) => ({ ...o, [f.label]: Math.round(f.amount / g.economy.cpi) }), {})).filter(([, x]) => Math.abs(x) > 300).map(([a, b]) => `${a}=${b}`).join(',')}]`);
+    }
   }
+  if (lives === 1) console.log(Object.entries(total).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 24).map(([k, v]) => `${k}: ${Math.round(v / 1000)}k`).join(', '));
   const w = pl.worth.map((x) => x.value);
-  console.log(`${n} ${start} | died ${ageOf(g, me)} of ${me.cause} | edu ${me.edu.level} score ${me.edu.leavingScore} | kids ${me.children.length} | peak ${Math.max(0, ...w)} last10y(real) ${lastWorth} | ${marks.join(' ')}`);
+  console.log(`${n} ${start} | died ${ageOf(g, me)} of ${me.cause} | edu ${me.edu.level} score ${me.edu.leavingScore} | kids ${me.children.length} | peak ${Math.max(0, ...w)} last10y(real) ${lastWorth} | worked ${Math.round(((total.working ?? 0) / Math.max(1, total.adult ?? 1)) * 100)}% | ${marks.join(' ')}`);
 }
 console.log(Object.entries(seen).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${(v / lives).toFixed(1)}`).join(' '));

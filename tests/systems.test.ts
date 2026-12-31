@@ -194,7 +194,7 @@ describe('health', () => {
       for (let i = 0; i < 8; i++) {
         const g = world();
         g.rng += i * 7919;
-        const { me, pl } = play(g, (p, a) => a === 25 + i);
+        const { me, pl } = play(g, (p, a) => a >= 25 + i && a < 45);
         me.cash = 50000;
         me.health.conditions = [];
         const c = catchCondition(g, me, 'chest', 40);

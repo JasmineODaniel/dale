@@ -1,5 +1,5 @@
 import type { GameState, Person, PlayerState } from '../core/types';
-import { ageOf, firmsOf, isFree, kinship, otherIn } from '../core/query';
+import { ageOf, firmsOf, isFree, kinship, money, otherIn } from '../core/query';
 import { worthOf } from '../systems/finance';
 import { takeOver } from './dice';
 import { timeUse } from './plan';
@@ -51,6 +51,6 @@ export function reckon(g: GameState, p: Person): Reckoning[] {
     { label: 'People', score: cap(loved * 14 - feuds * 8 + (p.spouse !== null ? 8 : 0)), note: `${loved} ${loved === 1 ? 'person' : 'people'} close, ${feuds} at odds` },
     { label: 'Family', score: cap(kids * 18 + warm.filter((x) => x.r.bond === 'kin' && x.r.warmth > 30).length * 9), note: kids ? `${kids} ${kids === 1 ? 'child' : 'children'}` : 'No children' },
     { label: 'Learning and work', score: cap(p.edu.level * 12 + Math.min(30, years * 1.2) + best * 0.3), note: years >= 1 ? `${Math.round(years)} years of work` : 'Never held a job for long' },
-    { label: 'Security', score: cap(real <= 0 ? 6 : Math.log10(real) * 17 - 18), note: `${firmsOf(g, p.id).length ? 'Owned a business. ' : ''}Net worth ${g.config.currency.symbol}${Math.round(worth).toLocaleString('en-GB')}` },
+    { label: 'Security', score: cap(real <= 0 ? 6 : Math.log10(real) * 17 - 18), note: `${firmsOf(g, p.id).length ? 'Owned a business. ' : ''}Net worth ${money(g, worth)}${g.economy.cpi > 1.15 ? `, or ${money(g, real)} in ${g.config.startYear} prices` : ''}` },
   ];
 }

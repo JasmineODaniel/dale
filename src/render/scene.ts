@@ -137,15 +137,15 @@ export interface Camera {
   y: number;
   zoom: number;
 }
-export type Pick = { type: 'person'; id: Id } | { type: 'building'; id: Id } | null;
+export type Target = { type: 'person'; id: Id } | { type: 'building'; id: Id } | null;
 
 /** What any view of a neighbourhood has to be able to do. */
 export interface WorldRenderer {
   setScene(scene: Scene): void;
   /** Draw a frame. `hour` is the time of day, 0 to 24. */
   frame(hour: number, ms: number): void;
-  pick(px: number, py: number): Pick;
-  setHover(p: Pick): void;
+  pick(px: number, py: number): Target;
+  setHover(p: Target): void;
   focus(x: number, y: number): void;
   pan(dx: number, dy: number): void;
   zoomAt(px: number, py: number, factor: number): void;

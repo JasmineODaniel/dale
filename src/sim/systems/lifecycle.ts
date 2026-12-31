@@ -53,6 +53,9 @@ export function die(g: GameState, p: Person, cause: string): void {
   }
 }
 
+const ESTATE_FREE = 250000;
+const ESTATE_TAX = 0.4;
+
 function settleEstate(g: GameState, p: Person, heirs: Person[]): void {
   let purse = p.player !== null ? p.cash + p.savings : homeOf(g, p).members.length === 1 ? homeOf(g, p).fund : 0;
   if (p.player === null && purse) homeOf(g, p).fund = 0;
@@ -66,6 +69,12 @@ function settleEstate(g: GameState, p: Person, heirs: Person[]): void {
     }
   }
   const n = heirs.length;
+  // Large estates are taxed before anyone inherits. Husbands and wives are exempt.
+  if (n && heirs[0].id !== p.spouse) {
+    const tax = Math.max(0, purse - ESTATE_FREE * g.economy.cpi) * ESTATE_TAX;
+    purse -= tax;
+    g.economy.treasury += tax;
+  }
   const each = Math.max(0, purse) / Math.max(1, n);
   let legacy = each;
   heirs.forEach((h, i) => {

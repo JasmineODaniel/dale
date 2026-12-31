@@ -253,7 +253,7 @@ export function closeFirm(g: GameState, b: Business, bankrupt: boolean): void {
     if (o.owner < 0) continue;
     const p = g.people[o.owner];
     if (!p.alive) continue;
-    if (left >= 0) earn(g, p, left * o.share, 'Left from closing a business');
+    if (left >= 0) earn(g, p, left * o.share, 'Left from closing a business', false);
     else {
       charge(g, p, Math.min(-left * o.share, Math.max(0, funds(g, p)) * 0.5), 'Business debts');
       p.credit = clamp(p.credit - 24);

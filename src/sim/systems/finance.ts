@@ -4,12 +4,17 @@ import { clamp } from '../core/util';
 import { feed, tell } from '../core/log';
 import { valueOf } from './valuation';
 
+/** Weight of the latest week in a household's average income. */
+export const INCOME_MEMORY = 0.04;
+
 /**
  * Money. A character controlled by a player keeps their own purse; everybody else pools theirs in
  * the household fund. All income and spending goes through earn() and spend() so that both work.
  */
-export function earn(g: GameState, p: Person, amount: number, label: string): void {
+export function earn(g: GameState, p: Person, amount: number, label: string, regular = true): void {
   if (amount <= 0) return;
+  // Household income is a moving average over about half a year. Windfalls do not count towards it.
+  if (regular) homeOf(g, p).income += amount * INCOME_MEMORY;
   if (p.player !== null) {
     p.cash += amount;
     flow(g, p, label, amount);
@@ -135,7 +140,7 @@ export function openLoan(g: GameState, p: Person, kind: Loan['kind'], amount: nu
 
 export function repay(g: GameState, l: Loan, amount: number): void {
   l.balance -= amount;
-  if (l.lender >= 0 && g.people[l.lender].alive) earn(g, g.people[l.lender], amount, 'Loan repaid to you');
+  if (l.lender >= 0 && g.people[l.lender].alive) earn(g, g.people[l.lender], amount, 'Loan repaid to you', false);
   if (l.balance <= 0.5) {
     l.balance = 0;
     l.closed = true;
@@ -197,7 +202,7 @@ function defaultOn(g: GameState, l: Loan, p: Person): void {
       const sale = valueOf(g, q) * 0.86;
       q.owner = BANK;
       q.ask = sale;
-      if (sale > l.balance) earn(g, p, sale - l.balance, 'Left over after repossession');
+      if (sale > l.balance) earn(g, p, sale - l.balance, 'Left over after repossession', false);
       for (const h of q.tenants) if (g.households[h].tenure === 'own') {
         g.households[h].tenure = 'rent';
         g.households[h].arrears = 0;

@@ -47,7 +47,7 @@ export function layOff(g: GameState, p: Person, why: string): void {
   if (pay > 0) {
     if (b.state) g.economy.treasury -= pay;
     else b.cash -= pay;
-    earn(g, p, pay, 'Redundancy pay');
+    earn(g, p, pay, 'Redundancy pay', false);
   }
   p.health.stress = clamp(p.health.stress + 16);
   p.health.mind = clamp(p.health.mind - 6);

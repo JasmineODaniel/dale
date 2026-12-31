@@ -27,6 +27,8 @@ export interface EventDef {
   id: string;
   title: (c: Ctx, e: LifeEvent) => string;
   text: (c: Ctx, e: LifeEvent) => string;
+  /** The event lapses if this part of the player's life ends before they answer. */
+  needs?: 'job' | 'school';
   /** Expected times a year in these circumstances. Zero when it cannot happen. */
   rate: (c: Ctx) => number;
   /** Gather the people and numbers involved. Returning null cancels the event. */

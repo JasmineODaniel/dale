@@ -132,7 +132,7 @@ export const SPECIAL: EventDef[] = [
     },
   },
   {
-    id: 'retire', mood: 'chance', rate: (c) => (c.age >= RETIRE_AGE && c.me.job ? 1 : 0), rest: 80,
+    id: 'retire', needs: 'job', mood: 'chance', rate: (c) => (c.age >= RETIRE_AGE && c.me.job ? 1 : 0), rest: 80,
     title: () => 'You could stop now',
     text: (c) => `You are old enough for the state pension, ${money(c.g, c.g.economy.pension * c.g.economy.wageIndex)} a week. Nobody at work is pushing you. They have started asking what you will do with your time.`,
     choices: () => [

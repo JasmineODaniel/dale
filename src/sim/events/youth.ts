@@ -39,7 +39,7 @@ export const YOUTH: EventDef[] = [
     },
   },
   {
-    id: 'cheat', mood: 'trouble', rest: 40,
+    id: 'cheat', needs: 'school', mood: 'trouble', rest: 40,
     rate: (c) => (c.me.edu.now && c.me.edu.now.stage !== 'primary' && weekOfYear(c.g.week) >= 38 && weekOfYear(c.g.week) <= 42 ? 5 : 0),
     title: () => 'A copy of the exam paper',
     text: (c) => `Someone in your year is selling photographs of this year’s paper for ${money(c.g, 25 * c.g.economy.cpi)}. On what you know today you would expect about ${Math.round(c.me.edu.now!.knowledge + 2)} marks.`,
@@ -79,7 +79,7 @@ export const YOUTH: EventDef[] = [
     ],
   },
   {
-    id: 'mentor', mood: 'chance', rest: 150,
+    id: 'mentor', needs: 'school', mood: 'chance', rest: 150,
     rate: (c) => (atSchool(c) && c.me.edu.lastScore >= 74 ? 0.7 : 0),
     title: () => 'A teacher has put your name forward',
     text: (c) => `There is a national competition for ${c.me.skills.numeracy > c.me.skills.language ? 'young mathematicians' : 'young writers'}. It means six weeks of extra work. Winners’ names are remembered by admissions offices.`,
@@ -89,7 +89,7 @@ export const YOUTH: EventDef[] = [
     ]; },
   },
   {
-    id: 'truant', mood: 'trouble', rest: 30,
+    id: 'truant', needs: 'school', mood: 'trouble', rest: 30,
     rate: (c) => (c.age < 16 && c.me.edu.now && inTerm(c.g.week) && c.pl.plan.attendance < 65 ? 6 : 0),
     title: () => 'The school has written home',
     text: (c) => `You have been in class ${c.pl.plan.attendance}% of the time. Under 16, that is a matter for the council, and your family has to answer for it.`,
@@ -134,7 +134,7 @@ export const YOUTH: EventDef[] = [
     ],
   },
   {
-    id: 'dropout', mood: 'trouble', rest: 60,
+    id: 'dropout', needs: 'school', mood: 'trouble', rest: 60,
     rate: (c) => (c.age >= 16 && c.me.edu.now?.stage === 'secondary' && (c.me.edu.repeats > 0 || c.me.health.stress > 68) ? 2 : 0),
     title: () => 'Is this worth finishing?',
     text: () => 'You are sixteen or over. Nobody can make you go. There is a queue of people who would be glad of your seat, and a queue of jobs that would not ask for a certificate.',

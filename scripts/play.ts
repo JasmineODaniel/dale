@@ -2,7 +2,7 @@
 import { createWorld, tick } from '../src/sim/engine';
 import { dispatch } from '../src/sim/player/commands';
 import { findFamily, readDice, rollDice, takeOver } from '../src/sim/player/dice';
-import { viewEvent } from '../src/sim/events/engine';
+import { openEvents, viewEvent } from '../src/sim/events/engine';
 import { rnd } from '../src/sim/core/rng';
 import { ageOf, classOf, commutable, homeOf, settlementOf } from '../src/sim/core/query';
 import { worthOf } from '../src/sim/systems/finance';
@@ -27,7 +27,7 @@ for (let n = from; n < from + lives; n++) {
   const total: Record<string, number> = {};
   while (!pl.over && g.week < 52 * 90) {
     tick(g);
-    for (const e of [...pl.events]) {
+    for (const e of openEvents(g, pl)) {
       const v = viewEvent(g, pl, e);
       seen[e.def] = (seen[e.def] ?? 0) + 1;
       const open = v.choices.filter((c) => !c.blocked);

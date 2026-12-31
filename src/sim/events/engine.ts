@@ -81,6 +81,9 @@ export function eventWeek(g: GameState, pl: PlayerState): void {
 
 /** Is everyone the event is about still here to have it happen to them? */
 export function stillStands(g: GameState, e: LifeEvent): boolean {
+  const need = events().get(e.def)?.needs;
+  const p = g.people[e.person];
+  if ((need === 'job' && !p.job) || (need === 'school' && !p.edu.now)) return false;
   if (typeof e.data.who === 'number' && !g.people[e.data.who].alive) return false;
   if (typeof e.data.firm === 'number' && g.businesses[e.data.firm].closed !== null) return false;
   if (e.def === 'kidnap') return g.cases[Number(e.data.case)].status === 'open';
@@ -103,7 +106,7 @@ export function viewEvent(g: GameState, pl: PlayerState, e: LifeEvent): EventVie
 /** Carry out a choice. Returns what happened, or null if it could not be made. */
 export function resolveEvent(g: GameState, pl: PlayerState, id: number, choice: string): string | null {
   const e = pl.events.find((x) => x.id === id);
-  if (!e) return null;
+  if (!e || !stillStands(g, e)) return null;
   const c = ctx(g, pl);
   const pick = events().get(e.def)!.choices(c, e).find((x) => x.id === choice);
   if (!pick || pick.blocked) return null;
@@ -113,3 +116,6 @@ export function resolveEvent(g: GameState, pl: PlayerState, id: number, choice: 
   feed(g, pl.id, text, 'plain');
   return text;
 }
+
+/** Events waiting for an answer that still make sense. */
+export const openEvents = (g: GameState, pl: PlayerState): LifeEvent[] => pl.events.filter((e) => stillStands(g, e));

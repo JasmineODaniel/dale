@@ -23,7 +23,7 @@ const let_ = (c: Ctx) => myProperties(c).filter((p) => p.tenants.some((t) => !c.
 
 export const WORK: EventDef[] = [
   {
-    id: 'credit', mood: 'trouble', rest: 50,
+    id: 'credit', needs: 'job', mood: 'trouble', rest: 50,
     rate: (c) => (c.me.job && firm(c).staff.length > 1 ? 0.6 : 0),
     make: (c) => { const o = firm(c).staff.find((i) => i !== c.me.id); if (o === undefined) return null; ensureRelation(c.g, c.me.id, o, 'colleague'); return { who: o }; },
     title: () => 'Your work, somebody else’s name',
@@ -35,7 +35,7 @@ export const WORK: EventDef[] = [
     ]; },
   },
   {
-    id: 'overtime', mood: 'trouble', rest: 30,
+    id: 'overtime', needs: 'job', mood: 'trouble', rest: 30,
     rate: (c) => (c.me.job && c.me.job.hours > 20 ? 0.9 : 0),
     title: () => 'All hands for a month',
     text: (c) => `${firm(c).name} is behind on something that matters. They want evenings and weekends. There is a bonus of ${money(c.g, c.me.job!.wage * 1.6)} in it, and people will remember who stayed.`,
@@ -46,7 +46,7 @@ export const WORK: EventDef[] = [
     ],
   },
   {
-    id: 'shady', mood: 'trouble', rest: 150,
+    id: 'shady', needs: 'job', mood: 'trouble', rest: 150,
     rate: (c) => (c.me.job && ROLE[c.me.job.role].rung >= 1 ? 0.3 : 0),
     title: () => 'Just sign it',
     text: (c) => `Your manager at ${firm(c).name} slides a report across the desk. The figures are not the figures. “It is one line,” they say. “Everyone above you has already signed.”`,
@@ -57,7 +57,7 @@ export const WORK: EventDef[] = [
     ],
   },
   {
-    id: 'headhunt', mood: 'chance', rest: 60,
+    id: 'headhunt', needs: 'job', mood: 'chance', rest: 60,
     rate: (c) => (c.me.job && c.me.job.performance > 62 && c.me.job.hours > 20 ? 0.8 : 0),
     make: (c) => { const r = ROLE[c.me.job!.role]; const list = c.g.businesses.filter((b) => b.closed === null && b.id !== c.me.job!.business && b.cash > 0 && rolesIn(c.g, b).some((x) => x.id === r.id)); if (!list.length) return null; return { firm: list[rint(c.g, 0, list.length - 1)].id, wage: nice(c.me.job!.wage * (1.12 + rnd(c.g) * 0.16)) }; },
     title: (c, e) => `${biz(c, num(e, 'firm')).name} would like a word`,
@@ -69,7 +69,7 @@ export const WORK: EventDef[] = [
     ]; },
   },
   {
-    id: 'workaccident', mood: 'trouble', rest: 100,
+    id: 'workaccident', needs: 'job', mood: 'trouble', rest: 100,
     rate: (c) => (c.me.job ? ROLE[c.me.job.role].hazard * 0.22 : 0),
     title: () => 'It happened very quickly',
     text: (c) => `Something slipped at ${firm(c).name}. You are sitting down, and people keep asking you what day it is.`,
@@ -79,7 +79,7 @@ export const WORK: EventDef[] = [
     ],
   },
   {
-    id: 'paycut', mood: 'trouble', rest: 100,
+    id: 'paycut', needs: 'job', mood: 'trouble', rest: 100,
     rate: (c) => (c.me.job && !firm(c).state && (firm(c).red > 0 || c.g.economy.cycle < -0.35) ? 1 : 0),
     title: (c) => `${firm(c).name} is in difficulty`,
     text: () => 'Everyone has been asked to take 15% less until things improve. The word “family” was used four times.',
@@ -241,7 +241,7 @@ export const WORK: EventDef[] = [
     ],
   },
   {
-    id: 'retrain', mood: 'chance', rest: 120,
+    id: 'retrain', needs: 'job', mood: 'chance', rest: 120,
     rate: (c) => (c.age >= 22 && c.age < 60 && !c.me.edu.now && c.me.job ? 0.35 : 0),
     title: () => 'An evening course',
     text: () => 'Twelve weeks, two nights a week. The brochure has a photograph of people laughing at a spreadsheet.',
